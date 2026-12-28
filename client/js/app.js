@@ -312,11 +312,195 @@ function initAuth() {
   });
 }
 
+/* ===== Highlight Navbar Link on Scroll ===== */
+function initScrollSpy() {
+  const homeView = document.getElementById("homeView");
+  const tutorialsSection = document.querySelector("#homeView .section");
+  const homeLink = document.querySelector('.nav-links a[data-view="home"]');
+  const tutorialsLink = document.querySelector('.nav-links a[href="#tutorialGrid"]');
+
+  if (!homeView || !tutorialsSection || !homeLink || !tutorialsLink) return;
+
+  window.addEventListener("scroll", () => {
+    // Only run when on the Home view
+    if (!homeView.classList.contains("active")) return;
+
+    const sectionTop = tutorialsSection.offsetTop - 120; // offset for fixed navbar height
+
+    if (window.scrollY >= sectionTop) {
+      homeLink.classList.remove("active");
+      tutorialsLink.classList.add("active");
+    } else {
+      tutorialsLink.classList.remove("active");
+      homeLink.classList.add("active");
+    }
+  });
+}
+
+/* ===== Horizontal Image Carousel ===== */
+/* ===== Auto-Scrolling Hero Carousel ===== */
+function initCarousel() {
+  const carousel = document.getElementById("heroCarousel");
+  const track = document.getElementById("carouselTrack");
+  const prevBtn = document.getElementById("carouselPrev");
+  const nextBtn = document.getElementById("carouselNext");
+
+  if (!track || !prevBtn || !nextBtn) return;
+
+  const slideNext = () => {
+    const maxScroll = track.scrollWidth - track.clientWidth;
+    if (track.scrollLeft >= maxScroll - 5) {
+      track.scrollTo({ left: 0, behavior: "smooth" });
+    } else {
+      track.scrollBy({ left: track.clientWidth, behavior: "smooth" });
+    }
+  };
+
+  const slidePrev = () => {
+    if (track.scrollLeft <= 5) {
+      track.scrollTo({ left: track.scrollWidth, behavior: "smooth" });
+    } else {
+      track.scrollBy({ left: -track.clientWidth, behavior: "smooth" });
+    }
+  };
+
+  nextBtn.addEventListener("click", slideNext);
+  prevBtn.addEventListener("click", slidePrev);
+
+  let autoTimer = setInterval(slideNext, 3500);
+
+  carousel?.addEventListener("mouseenter", () => clearInterval(autoTimer));
+  carousel?.addEventListener("mouseleave", () => {
+    autoTimer = setInterval(slideNext, 3500);
+  });
+}
+
+/* ===== Create & Edit Tutorial Modal ===== */
+function openEditTutorialModal(tut) {
+  editingTutorialId = tut.id;
+  const modal = document.getElementById("tutorialModal");
+  const titleEl = modal.querySelector("h2");
+  const idInput = document.getElementById("tutId");
+  const submitBtn = document.getElementById("tutorialSubmitBtn");
+  const errorEl = document.getElementById("tutorialError");
+
+  if (titleEl) titleEl.textContent = "Edit Tutorial";
+  if (submitBtn) submitBtn.textContent = "Save Changes";
+  errorEl?.classList.add("hidden");
+
+  idInput.value = tut.id;
+  idInput.disabled = true;
+  document.getElementById("tutTitle").value = tut.title || "";
+  document.getElementById("tutCategory").value = tut.category || "";
+  document.getElementById("tutDescription").value = tut.description || "";
+
+  modal.classList.remove("hidden");
+}
+
+function initTutorialModal() {
+  const openBtn = document.getElementById("newTutorialBtn");
+  const modal = document.getElementById("tutorialModal");
+  const closeBtn = document.getElementById("closeTutorialModal");
+  const form = document.getElementById("tutorialForm");
+  const errorEl = document.getElementById("tutorialError");
+  const submitBtn = document.getElementById("tutorialSubmitBtn");
+
+  if (!modal || !form) return;
+
+  const openModal = () => {
+    editingTutorialId = null;
+    const titleEl = modal.querySelector("h2");
+    const idInput = document.getElementById("tutId");
+    if (titleEl) titleEl.textContent = "Add New Tutorial";
+    if (submitBtn) submitBtn.textContent = "Create Tutorial";
+    if (idInput) idInput.disabled = false;
+    errorEl?.classList.add("hidden");
+    modal.classList.remove("hidden");
+  };
+
+  const closeModal = () => {
+    editingTutorialId = null;
+    const idInput = document.getElementById("tutId");
+    if (idInput) idInput.disabled = false;
+    modal.classList.add("hidden");
+    form.reset();
+    errorEl?.classList.add("hidden");
+  };
+
+  openBtn?.addEventListener("click", openModal);
+  closeBtn?.addEventListener("click", closeModal);
+  modal.addEventListener("click", (e) => {
+    if (e.target === modal) closeModal();
+  });
+
+  form.addEventListener("submit", async (e) => {
+    e.preventDefault();
+    errorEl?.classList.add("hidden");
+
+    const title = document.getElementById("tutTitle").value.trim();
+    const category = document.getElementById("tutCategory").value.trim();
+    const description = document.getElementById("tutDescription").value.trim();
+
+    const payload = {
+      id: document.getElementById("tutId").value.trim().toLowerCase(),
+      title,
+      category,
+      description,
+      chapters: [
+        {
+          title: "Introduction",
+          content: description,
+          code: `// Welcome to ${title}!`,
+        },
+      ],
+    };
+
+    if (submitBtn) {
+      submitBtn.disabled = true;
+      submitBtn.textContent = editingTutorialId ? "Saving..." : "Creating...";
+    }
+
+    try {
+      if (editingTutorialId) {
+        await apiFetch(`/tutorials/${editingTutorialId}`, {
+          method: "PUT",
+          body: JSON.stringify({ title, category, description }),
+        });
+      } else {
+        await apiFetch("/tutorials", {
+          method: "POST",
+          body: JSON.stringify(payload),
+        });
+      }
+
+      closeModal();
+      await loadTutorials();
+    } catch (err) {
+      if (errorEl) {
+        errorEl.textContent = err.message || "Could not save tutorial.";
+        errorEl.classList.remove("hidden");
+      }
+    } finally {
+      if (submitBtn) {
+        submitBtn.disabled = false;
+        submitBtn.textContent = editingTutorialId
+          ? "Save Changes"
+          : "Create Tutorial";
+      }
+    }
+  });
+}
+
+
 /* ===== Initialize App ===== */
 document.addEventListener("DOMContentLoaded", () => {
   initTheme();
   loadTutorials();
   initAuth();
+  initScrollSpy();
+  loadTutorials();
+  initCarousel();
+  initTutorialModal();
   if (typeof initIDE === "function") {
     initIDE();
   }

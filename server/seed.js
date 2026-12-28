@@ -1,8 +1,8 @@
 require("dotenv").config();
-const { connectDB } = require("./config/db");
-const Tutorial = require("./models/Tutorial");
+const mongoose = require("mongoose");
+const Tutorial = require("./models/Tutorial"); // adjust path if your model is named differently
 
-const seedTutorials = [
+const tutorials = [
   {
     id: "java",
     title: "Java Programming & OOP",
@@ -15,20 +15,80 @@ const seedTutorials = [
       },
     ],
   },
-  // ... paste the rest of your TUTORIALS_DATA items here
+  {
+    id: "javascript",
+    title: "JavaScript Essentials",
+    category: "frontend",
+    description: "Variables, functions, DOM manipulation, async/await, and modern ES6+.",
+    chapters: [
+      {
+        title: "Introduction to JavaScript",
+        content: "<p>JavaScript powers interactivity on the web, from DOM updates to API calls.</p>",
+      },
+    ],
+  },
+  {
+    id: "python",
+    title: "Python Programming",
+    category: "backend",
+    description: "Core syntax, data structures, scripting, and problem-solving basics.",
+    chapters: [
+      {
+        title: "Getting Started with Python",
+        content: "<p>Python is known for clean, readable syntax and a huge ecosystem.</p>",
+      },
+    ],
+  },
+  {
+  id: "html-css",
+  title: "HTML & CSS Basics",
+  category: "frontend",
+  description: "Semantic HTML, layouts, Flexbox, Grid, and responsive styling.",
+  chapters: [
+    {
+      title: "Introduction to HTML & CSS",
+      content: "<p>HTML structures your web page content, while CSS styles its layout, colors, and typography.</p>",
+    },
+  ],
+},
+  {
+    id: "nodejs",
+    title: "Node.js & Express",
+    category: "backend",
+    description: "Build REST APIs, middleware, authentication, and server-side apps.",
+    chapters: [
+      {
+        title: "Introduction to Node.js",
+        content: "<p>Node.js lets you run JavaScript on the server to build fast APIs.</p>",
+      },
+    ],
+  },
+  {
+    id: "mongodb",
+    title: "MongoDB & Mongoose",
+    category: "database",
+    description: "NoSQL documents, schemas, CRUD operations, and query optimization.",
+    chapters: [
+      {
+        title: "Introduction to MongoDB",
+        content: "<p>MongoDB stores data as flexible JSON-like documents inside collections.</p>",
+      },
+    ],
+  },
 ];
 
-async function runSeed() {
+async function seed() {
   try {
-    await connectDB(process.env.MONGO_URI);
-    await Tutorial.deleteMany({});
-    await Tutorial.insertMany(seedTutorials);
+    await mongoose.connect(process.env.MONGO_URI);
+    for (const tut of tutorials) {
+      await Tutorial.updateOne({ id: tut.id }, { $set: tut }, { upsert: true });
+    }
     console.log("Seeded tutorials successfully!");
-    process.exit(0);
   } catch (err) {
-    console.error("Seed error:", err.message);
-    process.exit(1);
+    console.error("Seed failed:", err.message);
+  } finally {
+    await mongoose.disconnect();
   }
 }
 
-runSeed();
+seed();

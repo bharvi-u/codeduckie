@@ -22,9 +22,10 @@
         </button>
       </div>
 
-      <nav class="nav-links">
+
+<nav class="nav-links">
         <a href="#" class="active" data-view="home">Home</a>
-        <a href="#" data-view="reader">Tutorials</a>
+        <a href="#tutorialGrid" onclick="event.preventDefault(); navigateTo('home'); document.querySelector('#homeView .section')?.scrollIntoView({ behavior: 'smooth' });">Tutorials</a>
         <a href="#" data-view="ide">Coding Ground</a>
       </nav>
 
@@ -33,9 +34,11 @@
         <button class="btn-outline" id="loginBtn">Login</button>
 
         <div id="userMenu" class="user-menu hidden">
-  <button id="logoutBtn" type="button" class="logout-btn">Logout</button>
-  <span id="userAvatar" class="user-avatar">B</span>
-</div>
+          <button id="newTutorialBtn" type="button" class="new-tut-btn">+ New</button>
+          <button id="logoutBtn" type="button" class="logout-btn">Logout</button>
+          <span id="userAvatar" class="user-avatar">B</span>
+        </div>
+      </div>
 
       </div>
     </div>
@@ -43,13 +46,15 @@
     <!-- TutorialsPoint-style horizontal topic strip -->
     <div class="sub-nav">
       <div class="container sub-nav-inner">
+        
+        
         <button onclick="openTutorial('java')">Java</button>
         <button onclick="openTutorial('nodejs')">Node.js</button>
         <button onclick="openTutorial('javascript')">JavaScript</button>
         <button onclick="openTutorial('mongodb')">MongoDB</button>
         <button onclick="openTutorial('python')">Python</button>
         <button onclick="openTutorial('dsa')">DSA</button>
-        <button onclick="navigateTo('ide')">HTML & CSS</button>
+        <button onclick="openTutorial('html-css')">HTML & CSS</button>
         <button onclick="navigateTo('ide')">Online IDE</button>
       </div>
     </div>
@@ -90,27 +95,119 @@
   <!-- HOME VIEW -->
   <section id="homeView" class="view active">
     <!-- TutorialsPoint-Style Hero -->
-    <div class="hero tp-hero">
-      <div class="container">
-        <span class="tp-eyebrow">Simply Easy Learning at your fingertips</span>
-        <h1>Learn to Code with Free Tutorials & Live Coding Ground</h1>
-        <p>Clear, structured guides for Java, Node.js, JavaScript, Python, MongoDB, and Data Structures—with runnable examples right in your browser.</p>
+    <!-- Auto-Scrolling Hero Carousel -->
+    <div class="hero-carousel" id="heroCarousel">
+      <button
+        type="button"
+        class="carousel-btn prev"
+        id="carouselPrev"
+        aria-label="Previous slide"
+      >
+        &#10094;
+      </button>
 
-        <div class="search-box">
-          <input type="text" id="searchInput" placeholder="Search tutorials, e.g. Java OOP, Binary Search, MongoDB..." />
-          <button id="searchBtn">Search</button>
+      <div class="tp-carousel-track" id="carouselTrack">
+        <!-- Slide 1 -->
+        <div class="tp-slide" onclick="openTutorial('java')">
+          <img
+            src="https://images.unsplash.com/photo-1517694712202-14dd9538aa97?auto=format&fit=crop&w=1600&q=80"
+            alt="Java & OOP Mastery"
+          />
+          <div class="tp-slide-overlay">
+            <div class="container">
+              <span class="tp-slide-tag">Backend Track</span>
+              <h1>Java Programming &amp; OOP</h1>
+              <p>Classes, constructors, inheritance, polymorphism, and interview prep.</p>
+            </div>
+          </div>
         </div>
 
-        <div class="tp-quick-chips">
-          <button onclick="openTutorial('java')">☕ Java</button>
-          <button onclick="openTutorial('javascript')">⚡ JavaScript</button>
-          <button onclick="openTutorial('python')">🐍 Python</button>
-          <button onclick="openTutorial('nodejs')">🟢 Node.js</button>
-          <button onclick="openTutorial('mongodb')">🍃 MongoDB</button>
-          <button onclick="openTutorial('dsa')">📊 DSA</button>
+        <!-- Slide 2 -->
+        <div class="tp-slide" onclick="openTutorial('nodejs')">
+          <img
+            src="https://images.unsplash.com/photo-1555066931-4365d14bab8c?auto=format&fit=crop&w=1600&q=80"
+            alt="Node.js & Express APIs"
+          />
+          <div class="tp-slide-overlay">
+            <div class="container">
+              <span class="tp-slide-tag">API Engineering</span>
+              <h1>Node.js &amp; Express MVC</h1>
+              <p>Build REST APIs, middleware, authentication, and server-side apps.</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Slide 3 -->
+        <div class="tp-slide" onclick="openTutorial('javascript')">
+          <img
+            src="https://images.unsplash.com/photo-1627398242454-45a1465c2479?auto=format&fit=crop&w=1600&q=80"
+            alt="Modern JavaScript"
+          />
+          <div class="tp-slide-overlay">
+            <div class="container">
+              <span class="tp-slide-tag">Frontend Track</span>
+              <h1>Modern JavaScript (ES6+)</h1>
+              <p>DOM manipulation, async/await, and interactive web applications.</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Slide 4 -->
+        <div class="tp-slide" onclick="openTutorial('mongodb')">
+          <img
+            src="https://images.unsplash.com/photo-1544383835-bda2bc66a55d?auto=format&fit=crop&w=1600&q=80"
+            alt="MongoDB & Mongoose"
+          />
+          <div class="tp-slide-overlay">
+            <div class="container">
+              <span class="tp-slide-tag">Database</span>
+              <h1>MongoDB &amp; Mongoose</h1>
+              <p>NoSQL documents, schemas, CRUD operations, and pagination.</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Slide 5 -->
+        <div class="tp-slide" onclick="openTutorial('html-css')">
+          <img
+            src="https://images.unsplash.com/photo-1507721999472-8ed4421c4af2?auto=format&fit=crop&w=1600&q=80"
+            alt="HTML & CSS"
+          />
+          <div class="tp-slide-overlay">
+            <div class="container">
+              <span class="tp-slide-tag">Web Design</span>
+              <h1>HTML &amp; CSS Basics</h1>
+              <p>Semantic HTML, Flexbox, Grid, and responsive layouts.</p>
+            </div>
+          </div>
         </div>
       </div>
+
+      <button
+        type="button"
+        class="carousel-btn next"
+        id="carouselNext"
+        aria-label="Next slide"
+      >
+        &#10095;
+      </button>
     </div>
+    </div>
+
+
+    
+
+        <button
+          type="button"
+          class="carousel-btn next"
+          id="carouselNext"
+          aria-label="Next slide"
+        >
+          &#10095;
+        </button>
+      </div>
+    </div>
+
 
     <!-- Tutorials Library Section -->
     <div class="container section">
@@ -381,6 +478,39 @@
       </div>
     </div>
   </footer>
+
+<!-- Create Tutorial Modal -->
+<div id="tutorialModal" class="modal-overlay hidden">
+  <div class="modal-card">
+    <button id="closeTutorialModal" type="button" class="modal-close">&times;</button>
+    <h2>Add New Tutorial</h2>
+
+    <form id="tutorialForm">
+      <div class="form-group">
+        <label for="tutId">Tutorial ID (slug)</label>
+        <input id="tutId" type="text" placeholder="e.g., git-basics" required />
+      </div>
+
+      <div class="form-group">
+        <label for="tutTitle">Title</label>
+        <input id="tutTitle" type="text" placeholder="e.g., Git Basics" required />
+      </div>
+
+      <div class="form-group">
+        <label for="tutCategory">Category</label>
+        <input id="tutCategory" type="text" placeholder="e.g., DevOps" required />
+      </div>
+
+      <div class="form-group">
+        <label for="tutDescription">Description</label>
+        <textarea id="tutDescription" rows="3" placeholder="Short summary of what learners will build..." required></textarea>
+      </div>
+
+      <p id="tutorialError" class="form-error hidden"></p>
+      <button id="tutorialSubmitBtn" type="submit" class="modal-submit-btn">Create Tutorial</button>
+    </form>
+  </div>
+</div>
 
   <script src="js/router.js"></script>
   <script src="js/ide.js"></script>
