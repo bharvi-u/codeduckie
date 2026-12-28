@@ -498,7 +498,7 @@ document.addEventListener("DOMContentLoaded", () => {
   loadTutorials();
   initAuth();
   initScrollSpy();
-  loadTutorials();
+  
   initCarousel();
   initTutorialModal();
   if (typeof initIDE === "function") {

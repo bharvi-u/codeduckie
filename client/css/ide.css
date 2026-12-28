@@ -112,3 +112,18 @@ body.dark .ide-controls select {
   color: #e2e8f0;
   border-color: #334155;
 }
+
+@media (max-width: 768px) {
+  .ide-layout,
+  .ide-container,
+  .playground {
+    flex-direction: column;
+    height: auto;
+  }
+
+  .editor-pane,
+  .preview-pane {
+    width: 100%;
+    min-height: 300px;
+  }
+}
