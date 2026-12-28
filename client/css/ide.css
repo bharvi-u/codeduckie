@@ -1,0 +1,114 @@
+.ide-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 16px;
+}
+
+.ide-controls {
+  display: flex;
+  gap: 10px;
+}
+
+.ide-controls select {
+  padding: 8px 12px;
+  border-radius: var(--radius);
+  border: 1px solid var(--border);
+  background: var(--surface);
+}
+
+.ide-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px;
+  height: 460px;
+}
+
+.ide-pane {
+  display: flex;
+  flex-direction: column;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  overflow: hidden;
+}
+
+.pane-title {
+  background: #f3f4f6;
+  padding: 8px 14px;
+  font-size: 0.85rem;
+  font-weight: 600;
+  border-bottom: 1px solid var(--border);
+}
+
+#codeEditor {
+  flex: 1;
+  border: none;
+  padding: 14px;
+  font-family: "Consolas", "Fira Code", monospace;
+  font-size: 0.9rem;
+  resize: none;
+  outline: none;
+}
+
+#previewFrame,
+#consoleOutput {
+  flex: 1;
+  width: 100%;
+  border: none;
+}
+
+#consoleOutput {
+  background: #111827;
+  color: #34d399;
+  padding: 14px;
+  overflow-y: auto;
+  font-family: monospace;
+}
+
+.hidden {
+  display: none;
+}
+
+@media (max-width: 768px) {
+  .ide-grid {
+    grid-template-columns: 1fr;
+    height: auto;
+  }
+  #codeEditor,
+  #previewFrame,
+  #consoleOutput {
+    min-height: 260px;
+  }
+}
+
+/* ===== Fix Light/Dark Mode for Console & Preview ===== */
+#consoleOutput {
+  background: var(--surface);
+  color: var(--green);
+}
+
+#previewFrame {
+  background: #ffffff;
+}
+
+body.dark #consoleOutput {
+  background: #0b1120;
+  color: #34d399;
+}
+
+body.dark #previewFrame {
+  background: #0f172a;
+}
+
+body.dark .pane-title {
+  background: #0b1120;
+  color: #94a3b8;
+  border-color: #1e293b;
+}
+
+body.dark .ide-controls select {
+  background: #0f172a;
+  color: #e2e8f0;
+  border-color: #334155;
+}
