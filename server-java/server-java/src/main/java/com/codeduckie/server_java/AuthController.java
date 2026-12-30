@@ -9,7 +9,7 @@ import java.util.Optional;
 
 @RestController
 @RequestMapping("/api/auth")
-@CrossOrigin(origins = {"http://127.0.0.1:5500", "http://localhost:5500"})
+@CrossOrigin(origins = {"http://127.0.0.1:5501", "http://localhost:5501"})
 public class AuthController {
 
     private final UserRepository userRepo;
@@ -38,11 +38,13 @@ public class AuthController {
 
         String hashedPassword = passwordEncoder.encode(password);
         User user = new User(name.trim(), email.toLowerCase().trim(), hashedPassword);
+        user.setRole("USER");
         user = userRepo.save(user);
 
         String token = jwtService.generateToken(user);
         return ResponseEntity.ok(Map.of(
                 "token", token,
+                "role", user.getRole(),
                 "user", user
         ));
     }
@@ -66,10 +68,22 @@ public class AuthController {
             return ResponseEntity.status(401).body(Map.of("error", "Invalid email or password."));
         }
 
+        String role = user.getRole();
         String token = jwtService.generateToken(user);
         return ResponseEntity.ok(Map.of(
                 "token", token,
+                "role", role,
                 "user", user
         ));
     }
+
+    @GetMapping("/api/users")
+public ResponseEntity<?> getAllUsers(@RequestHeader(value = "Authorization", required = false) String authHeader) {
+    if (!jwtService.isTokenValid(authHeader)) {
+        return ResponseEntity.status(401).body(Map.of("error", "Unauthorized"));
+    }
+    return ResponseEntity.ok(userRepo.findAll());
+}
+
+
 }

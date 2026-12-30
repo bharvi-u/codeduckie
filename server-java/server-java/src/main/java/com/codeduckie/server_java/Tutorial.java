@@ -13,6 +13,11 @@ public class Tutorial {
     private String title;
     private String category;
     private String description;
+    private String level = "Beginner";          // Beginner, Intermediate, Advanced, All levels
+    private String instructor = "Admin";
+    private double price = 0;                   // Regular price (₹)
+    private Double discountPrice = null;        // Optional sale price (₹)
+    private String status = "Active";           // Active, Draft, Archived
     private List<Chapter> chapters;
 
     public String getMongoId() { return mongoId; }
@@ -29,6 +34,21 @@ public class Tutorial {
 
     public String getDescription() { return description; }
     public void setDescription(String description) { this.description = description; }
+
+    public String getLevel() { return level != null ? level : "Beginner"; }
+    public void setLevel(String level) { this.level = level; }
+
+    public String getInstructor() { return instructor != null ? instructor : "Admin"; }
+    public void setInstructor(String instructor) { this.instructor = instructor; }
+
+    public double getPrice() { return price; }
+    public void setPrice(double price) { this.price = price; }
+
+    public Double getDiscountPrice() { return discountPrice; }
+    public void setDiscountPrice(Double discountPrice) { this.discountPrice = discountPrice; }
+
+    public String getStatus() { return status != null ? status : "Active"; }
+    public void setStatus(String status) { this.status = status; }
 
     public List<Chapter> getChapters() { return chapters; }
     public void setChapters(List<Chapter> chapters) { this.chapters = chapters; }

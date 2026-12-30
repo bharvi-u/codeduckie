@@ -7,6 +7,7 @@
   <link rel="stylesheet" href="css/style.css" />
   <link rel="stylesheet" href="css/reader.css" />
   <link rel="stylesheet" href="css/ide.css" />
+  
 </head>
 <body>
   <!-- Top Navbar -->
@@ -32,7 +33,7 @@
       <div class="nav-actions">
         <button class="btn-icon" id="themeToggle" title="Toggle dark mode">🌙</button>
         <button class="btn-outline" id="loginBtn">Login</button>
-
+        <button id="registerBtn" class="btn-outline" style="margin-left: 8px;">Register</button>
         <div id="userMenu" class="user-menu hidden">
           <button id="newTutorialBtn" type="button" class="new-tut-btn">+ New</button>
           <button id="logoutBtn" type="button" class="logout-btn">Logout</button>
@@ -59,6 +60,9 @@
       </div>
     </div>
 
+
+
+    
     <!-- Explore Categories Mega-Menu -->
     <div id="categoriesMenu" class="mega-menu hidden">
       <div class="container mega-inner">
@@ -68,6 +72,8 @@
         <hr class="mega-divider" />
 
         <div class="mega-grid">
+
+          
           <button class="mega-item" onclick="openTutorialFromMenu('python')">Python Technologies</button>
           <button class="mega-item" onclick="openTutorialFromMenu('mongodb')">Databases</button>
           <button class="mega-item" onclick="openTutorialFromMenu('dsa')">Computer Programming</button>
@@ -547,8 +553,12 @@
       <span id="authSwitchText">Don't have an account?</span>
       <button type="button" id="authSwitchBtn" class="auth-link-btn">Register</button>
     </p>
+
+    
   </div>
 </div>
+
+
 
 </body>
 </html>

@@ -18,7 +18,6 @@ async function apiFetch(endpoint, options = {}) {
     headers,
   });
 
-  // If token expired or was tampered with, reset auth cleanly
   if (res.status === 401 && token && !endpoint.startsWith("/auth/")) {
     localStorage.removeItem("token");
     localStorage.removeItem("user");
@@ -40,6 +39,7 @@ let tutorials = [];
 let activeCategory = "all";
 let currentTutorialId = null;
 let currentChapterIndex = 0;
+let editingTutorialId = null;
 
 /* ===== Theme Toggle ===== */
 function initTheme() {
@@ -104,7 +104,7 @@ async function loadTutorials() {
   } catch (err) {
     console.error("Failed to fetch tutorials:", err);
     if (grid) {
-      grid.innerHTML = `<p class="empty-state">Could not connect to backend API. Make sure <code>node server.js</code> is running on port 8000.</p>`;
+      grid.innerHTML = `<p class="empty-state">Could not connect to backend API. Make sure the Spring Boot server is running on port 8000.</p>`;
     }
   }
 }
@@ -119,9 +119,9 @@ function renderCards() {
   const filtered = tutorials.filter((tut) => {
     const matchCategory = activeCategory === "all" || tut.category === activeCategory;
     const matchQuery =
-      tut.title.toLowerCase().includes(query) ||
-      tut.description.toLowerCase().includes(query) ||
-      tut.category.toLowerCase().includes(query);
+      (tut.title || "").toLowerCase().includes(query) ||
+      (tut.description || "").toLowerCase().includes(query) ||
+      (tut.category || "").toLowerCase().includes(query);
     return matchCategory && matchQuery;
   });
 
@@ -131,28 +131,34 @@ function renderCards() {
   }
 
   grid.innerHTML = filtered
-    .map(
-      (tut) => `
-      <div class="card" onclick="openTutorial('${tut.id}')">
-        <span class="badge">${tut.category.toUpperCase()}</span>
-        <h3>${tut.title}</h3>
-        <p>${tut.description}</p>
+    .map((tut) => {
+      const cardId = tut.id || tut._id || "";
+      const chapterCount = tut.chapters?.length || 0;
+      const priceLabel = tut.price > 0 ? `₹${tut.price}` : "Free";
+      return `
+      <div class="card" onclick="openTutorial('${cardId}')" style="cursor: pointer;">
+        <span class="badge">${(tut.category || "GENERAL").toUpperCase()}</span>
+        <h3>${tut.title || "Untitled Tutorial"}</h3>
+        <p>${tut.description || ""}</p>
         <div class="card-footer">
-          <span>${tut.chapters.length} ${tut.chapters.length === 1 ? "chapter" : "chapters"}</span>
+          <span>${chapterCount} ${chapterCount === 1 ? "chapter" : "chapters"} · <strong>${priceLabel}</strong></span>
           <span class="read-link">Start reading →</span>
         </div>
       </div>
-    `
-    )
+    `;
+    })
     .join("");
 }
 
 /* ===== Reader View ===== */
 function openTutorial(id, chapterIndex = 0) {
-  const tutorial = tutorials.find((t) => t.id === id);
-  if (!tutorial) return;
+  const tutorial = tutorials.find((t) => String(t.id || t._id) === String(id));
+  if (!tutorial) {
+    console.warn("Tutorial not found for id:", id, "Available:", tutorials);
+    return;
+  }
 
-  currentTutorialId = id;
+  currentTutorialId = tutorial.id || tutorial._id;
   currentChapterIndex = chapterIndex;
   navigateTo("reader");
   renderReader();
@@ -211,6 +217,7 @@ let isRegisterMode = false;
 
 function updateAuthUI() {
   const loginBtn = document.getElementById("loginBtn");
+  const registerBtn = document.getElementById("registerBtn");
   const userMenu = document.getElementById("userMenu");
   const userAvatar = document.getElementById("userAvatar");
   const logoutBtn = document.getElementById("logoutBtn");
@@ -220,6 +227,7 @@ function updateAuthUI() {
 
   if (savedUser) {
     loginBtn.classList.add("hidden");
+    registerBtn?.classList.add("hidden");
     userMenu.classList.remove("hidden");
 
     const initial = (savedUser.name || savedUser.email || "U").charAt(0).toUpperCase();
@@ -233,9 +241,11 @@ function updateAuthUI() {
     };
   } else {
     loginBtn.classList.remove("hidden");
+    registerBtn?.classList.remove("hidden");
     userMenu.classList.add("hidden");
     loginBtn.textContent = "Login";
-    loginBtn.onclick = openAuthModal;
+    loginBtn.onclick = () => { window.location.href = "login.html"; };
+    if (registerBtn) registerBtn.onclick = () => { window.location.href = "register.html"; };
   }
 }
 
@@ -300,6 +310,7 @@ function initAuth() {
       localStorage.setItem("token", data.token);
       localStorage.setItem("user", JSON.stringify(data.user));
       document.getElementById("authForm").reset();
+
       closeAuthModal();
       updateAuthUI();
     } catch (err) {
@@ -322,10 +333,9 @@ function initScrollSpy() {
   if (!homeView || !tutorialsSection || !homeLink || !tutorialsLink) return;
 
   window.addEventListener("scroll", () => {
-    // Only run when on the Home view
     if (!homeView.classList.contains("active")) return;
 
-    const sectionTop = tutorialsSection.offsetTop - 120; // offset for fixed navbar height
+    const sectionTop = tutorialsSection.offsetTop - 120;
 
     if (window.scrollY >= sectionTop) {
       homeLink.classList.remove("active");
@@ -337,7 +347,6 @@ function initScrollSpy() {
   });
 }
 
-/* ===== Horizontal Image Carousel ===== */
 /* ===== Auto-Scrolling Hero Carousel ===== */
 function initCarousel() {
   const carousel = document.getElementById("heroCarousel");
@@ -491,14 +500,12 @@ function initTutorialModal() {
   });
 }
 
-
 /* ===== Initialize App ===== */
 document.addEventListener("DOMContentLoaded", () => {
   initTheme();
   loadTutorials();
   initAuth();
   initScrollSpy();
-  
   initCarousel();
   initTutorialModal();
   if (typeof initIDE === "function") {

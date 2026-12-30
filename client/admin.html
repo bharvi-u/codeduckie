@@ -1,0 +1,678 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Admin Dashboard — CodeDuckie</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: "Segoe UI", system-ui, sans-serif; }
+    body { display: flex; min-height: 100vh; background: #0b1120; color: #f8fafc; }
+
+    /* Sidebar */
+    .sidebar {
+      width: 245px; background: #0f172a; border-right: 1px solid #1e293b;
+      display: flex; flex-direction: column; justify-content: space-between;
+      position: fixed; top: 0; left: 0; bottom: 0; padding: 20px 14px;
+    }
+    .brand { display: flex; align-items: center; gap: 10px; padding: 4px 10px 24px; text-decoration: none; color: #f8fafc; }
+    .brand-icon {
+      width: 38px; height: 38px; border-radius: 10px; background: #10b981;
+      color: #022c22; font-weight: 800; display: grid; place-items: center; font-size: 16px;
+    }
+    .brand span { font-size: 20px; font-weight: 800; }
+    .brand span em { color: #10b981; font-style: normal; }
+
+    .nav-group-label {
+      font-size: 11px; font-weight: 700; letter-spacing: 0.08em;
+      color: #64748b; padding: 14px 12px 6px; text-transform: uppercase;
+    }
+    .nav-btn {
+      width: 100%; display: flex; align-items: center; gap: 10px;
+      padding: 10px 12px; border: none; border-radius: 8px;
+      background: transparent; color: #cbd5e1; font-size: 14px; font-weight: 600;
+      cursor: pointer; text-align: left; transition: background 0.15s, color 0.15s; margin-bottom: 2px;
+    }
+    .nav-btn:hover { background: #1e293b; color: #fff; }
+    .nav-btn.active { background: #10b981; color: #022c22; }
+
+    .signout-btn {
+      width: 100%; display: flex; align-items: center; gap: 10px;
+      padding: 10px 12px; border: 1px solid #334155; border-radius: 8px;
+      background: transparent; color: #fca5a5; font-size: 14px; font-weight: 600;
+      cursor: pointer; transition: background 0.15s;
+    }
+    .signout-btn:hover { background: rgba(239, 68, 68, 0.15); }
+
+    /* Main Content */
+    .main { margin-left: 245px; flex: 1; display: flex; flex-direction: column; min-width: 0; }
+
+    /* Top Bar */
+    .topbar {
+      height: 68px; background: #0f172a; border-bottom: 1px solid #1e293b;
+      display: flex; align-items: center; justify-content: flex-end; gap: 16px; padding: 0 28px;
+    }
+    .visit-btn {
+      padding: 8px 16px; border-radius: 8px; background: #059669; color: #fff;
+      text-decoration: none; font-size: 14px; font-weight: 600; transition: background 0.15s;
+    }
+    .visit-btn:hover { background: #10b981; }
+    .admin-chip { display: flex; align-items: center; gap: 10px; font-size: 14px; font-weight: 600; }
+    .avatar {
+      width: 34px; height: 34px; border-radius: 50%; background: #1e293b;
+      border: 1.5px solid #10b981; color: #10b981; display: grid; place-items: center; font-weight: 800;
+    }
+
+    /* Page Body */
+    .content { padding: 28px; max-width: 1180px; width: 100%; }
+    .section { display: none; }
+    .section.active { display: block; }
+
+    /* Welcome Banner */
+    .banner {
+      background: linear-gradient(135deg, #064e3b 0%, #0f172a 70%);
+      border: 1px solid #1e293b; border-radius: 14px; padding: 28px 32px; margin-bottom: 24px;
+    }
+    .banner h1 { font-size: 28px; font-weight: 800; margin-bottom: 6px; }
+    .banner p { color: #94a3b8; font-size: 14px; }
+
+    /* Stat Cards */
+    .stats-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 18px; margin-bottom: 24px; }
+    .stat-card {
+      background: #0f172a; border: 1px solid #1e293b; border-radius: 14px; padding: 22px;
+      display: flex; flex-direction: column; gap: 10px;
+    }
+    .stat-icon {
+      width: 40px; height: 40px; border-radius: 10px;
+      background: rgba(16, 185, 129, 0.14); color: #10b981;
+      display: grid; place-items: center; font-size: 18px;
+    }
+    .stat-num { font-size: 30px; font-weight: 800; color: #f8fafc; }
+    .stat-label { font-size: 14px; color: #94a3b8; }
+
+    /* Card / Table */
+    .panel { background: #0f172a; border: 1px solid #1e293b; border-radius: 14px; padding: 22px; margin-bottom: 20px; }
+    .panel-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; gap: 12px; flex-wrap: wrap; }
+    .panel-header h2 { font-size: 18px; font-weight: 700; }
+
+    .btn {
+      padding: 8px 14px; border: none; border-radius: 7px; font-size: 13px; font-weight: 600;
+      cursor: pointer; transition: opacity 0.15s;
+    }
+    .btn:hover { opacity: 0.9; }
+    .btn-emerald { background: #059669; color: #fff; }
+    .btn-blue { background: #2563eb; color: #fff; }
+    .btn-red { background: #dc2626; color: #fff; }
+
+    table { width: 100%; border-collapse: collapse; font-size: 14px; }
+    th, td { padding: 12px; text-align: left; border-bottom: 1px solid #1e293b; }
+    th { color: #94a3b8; font-weight: 600; font-size: 12px; text-transform: uppercase; letter-spacing: 0.05em; }
+    .badge {
+      display: inline-block; padding: 3px 9px; border-radius: 999px; font-size: 12px; font-weight: 600;
+      background: rgba(16, 185, 129, 0.15); color: #34d399;
+    }
+
+    /* Form Grid */
+    .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-bottom: 14px; }
+    .field label { display: block; font-size: 12px; font-weight: 600; color: #cbd5e1; margin-bottom: 5px; }
+    .field input, .field textarea {
+      width: 100%; padding: 10px 12px; background: #1e293b; color: #f8fafc;
+      border: 1px solid #334155; border-radius: 8px; font-size: 14px; outline: none;
+    }
+    .field input:focus, .field textarea:focus { border-color: #10b981; }
+    .status-msg { font-size: 13px; margin-top: 10px; color: #34d399; }
+
+    @media (max-width: 768px) {
+      .sidebar { width: 200px; }
+      .main { margin-left: 200px; }
+      .form-grid { grid-template-columns: 1fr; }
+    }
+    /* Filter Bar */
+.filter-bar {
+  display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin-bottom: 18px;
+}
+.filter-bar input, .filter-bar select {
+  padding: 9px 14px; border-radius: 999px; border: 1px solid #334155;
+  background: #1e293b; color: #f8fafc; font-size: 13px; outline: none;
+}
+.filter-bar input { flex: 1; min-width: 200px; }
+.filter-bar input:focus, .filter-bar select:focus { border-color: #10b981; }
+
+/* Rich Table Cells */
+.course-cell { display: flex; align-items: center; gap: 12px; }
+.course-icon {
+  width: 38px; height: 38px; border-radius: 10px; background: rgba(16, 185, 129, 0.16);
+  color: #10b981; display: grid; place-items: center; font-size: 18px; flex-shrink: 0;
+}
+.course-meta { font-size: 12px; color: #94a3b8; margin-top: 2px; }
+.price-old { font-size: 12px; color: #64748b; text-decoration: line-through; display: block; }
+.price-sale { color: #f87171; font-weight: 700; display: block; }
+.price-off { font-size: 11px; color: #fca5a5; display: block; }
+.price-free { color: #34d399; font-weight: 700; }
+
+.status-select {
+  padding: 5px 10px; border-radius: 999px; border: 1px solid #065f46;
+  background: rgba(16, 185, 129, 0.15); color: #34d399; font-size: 12px; font-weight: 700;
+  cursor: pointer; outline: none;
+}
+.status-select.draft {
+  background: rgba(245, 158, 11, 0.15); color: #fbbf24; border-color: #92400e;
+}
+.status-select.archived {
+  background: rgba(100, 116, 139, 0.2); color: #cbd5e1; border-color: #475569;
+}
+
+.icon-actions { display: flex; gap: 6px; }
+.icon-btn {
+  width: 32px; height: 32px; border: none; border-radius: 8px; cursor: pointer;
+  display: grid; place-items: center; font-size: 14px; transition: opacity 0.15s;
+}
+.icon-btn:hover { opacity: 0.85; }
+.icon-view { background: rgba(16, 185, 129, 0.15); color: #34d399; }
+.icon-edit { background: rgba(59, 130, 246, 0.18); color: #60a5fa; }
+.icon-del  { background: rgba(239, 68, 68, 0.16); color: #f87171; }
+  </style>
+</head>
+<body>
+  <!-- Sidebar -->
+  <aside class="sidebar">
+    <div>
+      <a href="index.html" class="brand">
+        <div class="brand-icon">CD</div>
+        <span>Code<em>Duckie</em></span>
+      </a>
+
+      <div class="nav-group-label">Overview</div>
+      <button class="nav-btn active" data-section="dashboard">🏠 Dashboard</button>
+
+      <div class="nav-group-label">Catalog</div>
+      <button class="nav-btn" data-section="categories">⊞ Categories</button>
+      <button class="nav-btn" data-section="courses">📖 Tutorials / Courses</button>
+
+      <div class="nav-group-label">People</div>
+      <button class="nav-btn" data-section="users">👥 Users</button>
+    </div>
+
+    <button id="signoutBtn" class="signout-btn">↪ Sign out</button>
+  </aside>
+
+  <!-- Main -->
+  <div class="main">
+    <header class="topbar">
+      <a href="index.html" class="visit-btn">↗ Visit Website</a>
+      <div class="admin-chip">
+        <div id="adminAvatar" class="avatar">A</div>
+        <span id="adminName">Admin</span>
+      </div>
+    </header>
+
+    <main class="content">
+      <!-- DASHBOARD -->
+      <section id="sec-dashboard" class="section active">
+        <div class="banner">
+          <h1 id="welcomeTitle">Welcome back, Admin</h1>
+          <p>Here's how CodeDuckie is doing today.</p>
+        </div>
+
+        <div class="stats-grid">
+          <div class="stat-card">
+            <div class="stat-icon">⊞</div>
+            <div id="statCategories" class="stat-num">0</div>
+            <div class="stat-label">Categories</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-icon">📖</div>
+            <div id="statCourses" class="stat-num">0</div>
+            <div class="stat-label">Active Tutorials</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-icon">🎓</div>
+            <div id="statUsers" class="stat-num">—</div>
+            <div class="stat-label">Registered Users</div>
+          </div>
+        </div>
+
+        <div class="panel">
+          <div class="panel-header">
+            <h2>Recent Tutorials</h2>
+            <button class="btn btn-emerald" onclick="switchSection('courses')">Manage Tutorials →</button>
+          </div>
+          <table>
+            <thead>
+              <tr><th>Title</th><th>Category</th><th>Price</th><th>Chapters</th></tr>
+            </thead>
+            <tbody id="recentTutorialsBody">
+              <tr><td colspan="4" style="color:#64748b;">Loading...</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- CATEGORIES -->
+<section id="sec-categories" class="section">
+  <div class="panel">
+    <div class="panel-header">
+      <h2>Categories</h2>
+    </div>
+    <table>
+      <thead>
+        <tr><th>Category</th><th>Tutorials Count</th></tr>
+      </thead>
+      <tbody id="categoriesBody"></tbody>
+    </table>
+  </div>
+</section>
+
+
+      <section id="sec-courses" class="section">
+  <div class="panel">
+    <div class="panel-header">
+      <h2 id="formHeading">Add New Tutorial</h2>
+    </div>
+    <form id="tutorialForm">
+      <div class="form-grid">
+        <div class="field">
+          <label for="tutId">ID (slug)</label>
+          <input id="tutId" placeholder="e.g., spring-boot" required />
+        </div>
+        <div class="field">
+          <label for="tutTitle">Course / Tutorial Title</label>
+          <input id="tutTitle" placeholder="e.g., Spring Boot Mastery" required />
+        </div>
+        <div class="field">
+          <label for="tutCategory">Category</label>
+          <input id="tutCategory" placeholder="e.g., backend" required />
+        </div>
+        <div class="field">
+          <label for="tutInstructor">Instructor</label>
+          <input id="tutInstructor" placeholder="e.g., Bharvi Undhad" value="Admin" />
+        </div>
+        <div class="field">
+          <label for="tutLevel">Level</label>
+          <select id="tutLevel" style="width:100%;padding:10px 12px;background:#1e293b;color:#f8fafc;border:1px solid #334155;border-radius:8px;">
+            <option value="Beginner">Beginner</option>
+            <option value="Intermediate">Intermediate</option>
+            <option value="Advanced">Advanced</option>
+            <option value="All levels">All levels</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="tutStatusSelect">Status</label>
+          <select id="tutStatusSelect" style="width:100%;padding:10px 12px;background:#1e293b;color:#f8fafc;border:1px solid #334155;border-radius:8px;">
+            <option value="Active">Active</option>
+            <option value="Draft">Draft</option>
+            <option value="Archived">Archived</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="tutPrice">Regular Price (₹ INR — 0 for Free)</label>
+          <input id="tutPrice" type="number" min="0" value="0" required />
+        </div>
+        <div class="field">
+          <label for="tutDiscountPrice">Sale Price (₹ INR — optional)</label>
+          <input id="tutDiscountPrice" type="number" min="0" placeholder="Leave empty for no discount" />
+        </div>
+      </div>
+      <div class="field" style="margin-bottom:14px;">
+        <label for="tutDesc">Short Description</label>
+        <input id="tutDesc" placeholder="What will learners build?" required />
+      </div>
+      <button type="submit" id="saveTutBtn" class="btn btn-emerald">Publish Tutorial</button>
+      <button type="button" id="cancelEditBtn" class="btn" style="background:#334155;color:#fff;display:none;margin-left:8px;" onclick="resetTutForm()">Cancel</button>
+      <div id="tutStatus" class="status-msg"></div>
+    </form>
+  </div>
+
+  <div class="panel">
+    <div class="panel-header">
+      <h2>All Tutorials</h2>
+      <span id="courseCountLabel" style="font-size:13px;color:#94a3b8;"></span>
+    </div>
+
+    <!-- Filter Bar -->
+    <div class="filter-bar">
+      <input type="text" id="filterSearch" placeholder="Search courses..." oninput="renderAdminCourses()" />
+      <select id="filterCategory" onchange="renderAdminCourses()">
+        <option value="">All Categories</option>
+      </select>
+      <select id="filterStatus" onchange="renderAdminCourses()">
+        <option value="">All Status</option>
+        <option value="Active">Active</option>
+        <option value="Draft">Draft</option>
+        <option value="Archived">Archived</option>
+      </select>
+      <select id="filterPrice" onchange="renderAdminCourses()">
+        <option value="">All Prices</option>
+        <option value="free">Free</option>
+        <option value="paid">Paid</option>
+      </select>
+    </div>
+
+    <div style="overflow-x:auto;">
+      <table>
+        <thead>
+          <tr>
+            <th>Course</th>
+            <th>Instructor</th>
+            <th>Category</th>
+            <th>Content</th>
+            <th>Price</th>
+            <th>Status</th>
+            <th>Actions</th>
+          </tr>
+        </thead>
+        <tbody id="coursesBody"></tbody>
+      </table>
+    </div>
+  </div>
+</section>
+
+      <!-- USERS -->
+      <section id="sec-users" class="section">
+        <div class="panel">
+          <div class="panel-header">
+            <h2>Registered Users</h2>
+          </div>
+          <table>
+            <thead>
+              <tr><th>Name</th><th>Email</th><th>Role</th></tr>
+            </thead>
+            <tbody id="usersBody">
+              <tr><td colspan="3" style="color:#94a3b8;">Add <code>GET /api/users</code> in Spring Boot to list users here.</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script>
+    const API_BASE = "http://localhost:8000/api";
+    const token = localStorage.getItem("token");
+    const savedUser = JSON.parse(localStorage.getItem("user") || "null");
+    const role = (savedUser?.role || "").toUpperCase();
+
+    // Auth guard: only ADMIN can stay on admin.html
+    if (!token || role !== "ADMIN") {
+      window.location.replace("login.html");
+    }
+
+    document.getElementById("adminName").textContent = savedUser?.name || "Admin";
+    document.getElementById("adminAvatar").textContent = (savedUser?.name || "A").charAt(0).toUpperCase();
+    document.getElementById("welcomeTitle").textContent = `Welcome back, ${savedUser?.name || "Admin"}`;
+
+    let tutorialsCache = [];
+    let editingId = null;
+
+    function authHeaders() {
+      return {
+        "Content-Type": "application/json",
+        "Authorization": `Bearer ${token}`
+      };
+    }
+
+    // Sidebar navigation
+    function switchSection(name) {
+      document.querySelectorAll(".nav-btn").forEach(b => b.classList.toggle("active", b.dataset.section === name));
+      document.querySelectorAll(".section").forEach(s => s.classList.toggle("active", s.id === `sec-${name}`));
+    }
+    document.querySelectorAll(".nav-btn").forEach(btn => {
+      btn.addEventListener("click", () => switchSection(btn.dataset.section));
+    });
+
+    // Sign out
+    document.getElementById("signoutBtn").addEventListener("click", () => {
+      localStorage.removeItem("token");
+      localStorage.removeItem("user");
+      window.location.href = "login.html";
+    });
+
+    // Price cell formatter with optional discount calculation
+    function formatPriceCell(t) {
+      const price = Number(t.price || 0);
+      const sale = t.discountPrice !== null && t.discountPrice !== undefined && t.discountPrice !== ""
+        ? Number(t.discountPrice)
+        : null;
+
+      if (price <= 0) return `<span class="price-free">Free</span>`;
+      if (sale !== null && sale >= 0 && sale < price) {
+        const pct = Math.round(((price - sale) / price) * 100);
+        return `
+          <span class="price-old">₹${price.toFixed(2)}</span>
+          <span class="price-sale">₹${sale.toFixed(2)}</span>
+          <span class="price-off">${pct}% off</span>
+        `;
+      }
+      return `<strong>₹${price.toFixed(2)}</strong>`;
+    }
+
+    // Load Tutorials, Dashboard Stats & Category Filters
+    async function loadTutorials() {
+      const res = await fetch(`${API_BASE}/tutorials`);
+      if (!res.ok) return;
+      tutorialsCache = await res.json();
+
+      // Category counts
+      const catCounts = {};
+      tutorialsCache.forEach(t => {
+        const cat = (t.category || "general").toLowerCase();
+        catCounts[cat] = (catCounts[cat] || 0) + 1;
+      });
+
+      document.getElementById("statCourses").textContent = tutorialsCache.length;
+      document.getElementById("statCategories").textContent = Object.keys(catCounts).length;
+
+      // Populate category filter dropdown
+      const catSelect = document.getElementById("filterCategory");
+      if (catSelect) {
+        const current = catSelect.value;
+        catSelect.innerHTML = `<option value="">All Categories</option>` +
+          Object.keys(catCounts)
+            .map(c => `<option value="${c}">${c.toUpperCase()}</option>`)
+            .join("");
+        catSelect.value = current;
+      }
+
+      // Recent tutorials table (Dashboard)
+      document.getElementById("recentTutorialsBody").innerHTML = tutorialsCache.slice(0, 5).map(t => `
+        <tr>
+          <td><strong>${t.title || ""}</strong></td>
+          <td><span class="badge">${(t.category || "general").toUpperCase()}</span></td>
+          <td>${formatPriceCell(t)}</td>
+          <td>${t.chapters?.length || 0}</td>
+        </tr>
+      `).join("") || `<tr><td colspan="4" style="color:#64748b;">No tutorials yet.</td></tr>`;
+
+      // Categories table
+      document.getElementById("categoriesBody").innerHTML = Object.entries(catCounts).map(([cat, count]) => `
+        <tr>
+          <td><span class="badge">${cat.toUpperCase()}</span></td>
+          <td>${count}</td>
+        </tr>
+      `).join("") || `<tr><td colspan="2" style="color:#64748b;">No categories yet.</td></tr>`;
+
+      // Render filtered tutorials table
+      renderAdminCourses();
+    }
+
+    // Filter & Render All Tutorials Table
+    function renderAdminCourses() {
+      const q = (document.getElementById("filterSearch")?.value || "").toLowerCase();
+      const catFilter = (document.getElementById("filterCategory")?.value || "").toLowerCase();
+      const statusFilter = document.getElementById("filterStatus")?.value || "";
+      const priceFilter = document.getElementById("filterPrice")?.value || "";
+
+      const filtered = tutorialsCache.filter(t => {
+        const matchQ = !q ||
+          (t.title || "").toLowerCase().includes(q) ||
+          (t.instructor || "").toLowerCase().includes(q);
+        const matchCat = !catFilter || (t.category || "").toLowerCase() === catFilter;
+        const matchStatus = !statusFilter || (t.status || "Active") === statusFilter;
+        const isFree = Number(t.price || 0) <= 0;
+        const matchPrice = !priceFilter || (priceFilter === "free" ? isFree : !isFree);
+        return matchQ && matchCat && matchStatus && matchPrice;
+      });
+
+      const countLabel = document.getElementById("courseCountLabel");
+      if (countLabel) {
+        countLabel.textContent = `Showing ${filtered.length} of ${tutorialsCache.length} results`;
+      }
+
+      document.getElementById("coursesBody").innerHTML = filtered.map(t => {
+        const id = t.id || t._id;
+        const status = t.status || "Active";
+        const statusCls = status.toLowerCase();
+        const chapters = t.chapters?.length || 0;
+        return `
+          <tr>
+            <td>
+              <div class="course-cell">
+                <div class="course-icon">📖</div>
+                <div>
+                  <strong>${t.title || ""}</strong>
+                  <div class="course-meta">${t.level || "Beginner"}</div>
+                </div>
+              </div>
+            </td>
+            <td>
+              <div>${t.instructor || "Admin"}</div>
+              <div class="course-meta">Admin-added</div>
+            </td>
+            <td><span class="badge">${(t.category || "general").toUpperCase()}</span></td>
+            <td style="font-size:13px;color:#cbd5e1;">${chapters} ${chapters === 1 ? "Chapter" : "Chapters"}</td>
+            <td>${formatPriceCell(t)}</td>
+            <td>
+              <select class="status-select ${statusCls}" onchange="changeTutorialStatus('${id}', this.value)">
+                <option value="Active" ${status === "Active" ? "selected" : ""}>Active</option>
+                <option value="Draft" ${status === "Draft" ? "selected" : ""}>Draft</option>
+                <option value="Archived" ${status === "Archived" ? "selected" : ""}>Archived</option>
+              </select>
+            </td>
+            <td>
+              <div class="icon-actions">
+                <a class="icon-btn icon-view" title="View on website" href="index.html" target="_blank">👁</a>
+                <button class="icon-btn icon-edit" title="Edit tutorial" onclick="editTutorial('${id}')">✏️</button>
+                <button class="icon-btn icon-del" title="Delete tutorial" onclick="deleteTutorial('${id}')">🗑</button>
+              </div>
+            </td>
+          </tr>
+        `;
+      }).join("") || `<tr><td colspan="7" style="color:#94a3b8;">No matching tutorials found.</td></tr>`;
+    }
+
+    // Inline status toggle (Active / Draft / Archived)
+    async function changeTutorialStatus(id, newStatus) {
+      const t = tutorialsCache.find(x => String(x.id || x._id) === String(id));
+      if (!t) return;
+
+      const res = await fetch(`${API_BASE}/tutorials/${id}`, {
+        method: "PUT",
+        headers: authHeaders(),
+        body: JSON.stringify({ ...t, status: newStatus })
+      });
+
+      if (res.ok) {
+        t.status = newStatus;
+        renderAdminCourses();
+      }
+    }
+
+    // Load Users (if GET /api/users exists on backend)
+    async function loadUsers() {
+      try {
+        const res = await fetch(`${API_BASE}/users`, { headers: authHeaders() });
+        if (!res.ok) return;
+        const users = await res.json();
+        document.getElementById("statUsers").textContent = users.length;
+        document.getElementById("usersBody").innerHTML = users.map(u => `
+          <tr>
+            <td><strong>${u.name || ""}</strong></td>
+            <td>${u.email || ""}</td>
+            <td><span class="badge">${(u.role || "USER").toUpperCase()}</span></td>
+          </tr>
+        `).join("");
+      } catch (_) {}
+    }
+
+    // Save / Update Tutorial
+    document.getElementById("tutorialForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const statusEl = document.getElementById("tutStatus");
+      const id = document.getElementById("tutId").value.trim().toLowerCase();
+      const title = document.getElementById("tutTitle").value.trim();
+      const category = document.getElementById("tutCategory").value.trim().toLowerCase();
+      const instructor = document.getElementById("tutInstructor").value.trim() || "Admin";
+      const level = document.getElementById("tutLevel").value;
+      const status = document.getElementById("tutStatusSelect").value;
+      const description = document.getElementById("tutDesc").value.trim();
+      const price = Number(document.getElementById("tutPrice").value || 0);
+      const rawSale = document.getElementById("tutDiscountPrice").value.trim();
+      const discountPrice = rawSale === "" ? null : Number(rawSale);
+
+      const payload = editingId
+        ? { title, category, instructor, level, status, description, price, discountPrice }
+        : { id, title, category, instructor, level, status, description, price, discountPrice, chapters: [{ title: "Introduction", content: description }] };
+
+      const res = await fetch(editingId ? `${API_BASE}/tutorials/${editingId}` : `${API_BASE}/tutorials`, {
+        method: editingId ? "PUT" : "POST",
+        headers: authHeaders(),
+        body: JSON.stringify(payload)
+      });
+
+      if (res.ok) {
+        statusEl.style.color = "#34d399";
+        statusEl.textContent = editingId ? "Tutorial updated!" : "Tutorial published!";
+        resetTutForm();
+        loadTutorials();
+      } else {
+        const err = await res.json().catch(() => ({}));
+        statusEl.style.color = "#fca5a5";
+        statusEl.textContent = err.error || "Failed to save tutorial.";
+      }
+    });
+
+    function editTutorial(id) {
+      const t = tutorialsCache.find(x => String(x.id || x._id) === String(id));
+      if (!t) return;
+      editingId = id;
+      document.getElementById("tutId").value = id;
+      document.getElementById("tutId").disabled = true;
+      document.getElementById("tutTitle").value = t.title || "";
+      document.getElementById("tutCategory").value = t.category || "";
+      document.getElementById("tutInstructor").value = t.instructor || "Admin";
+      document.getElementById("tutLevel").value = t.level || "Beginner";
+      document.getElementById("tutStatusSelect").value = t.status || "Active";
+      document.getElementById("tutDesc").value = t.description || "";
+      document.getElementById("tutPrice").value = t.price ?? 0;
+      document.getElementById("tutDiscountPrice").value = t.discountPrice ?? "";
+      document.getElementById("formHeading").textContent = "Edit Tutorial";
+      document.getElementById("saveTutBtn").textContent = "Update Tutorial";
+      document.getElementById("cancelEditBtn").style.display = "inline-block";
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    function resetTutForm() {
+      editingId = null;
+      document.getElementById("tutorialForm").reset();
+      document.getElementById("tutId").disabled = false;
+      document.getElementById("tutInstructor").value = "Admin";
+      document.getElementById("tutPrice").value = 0;
+      document.getElementById("tutDiscountPrice").value = "";
+      document.getElementById("formHeading").textContent = "Add New Tutorial";
+      document.getElementById("saveTutBtn").textContent = "Publish Tutorial";
+      document.getElementById("cancelEditBtn").style.display = "none";
+    }
+
+    async function deleteTutorial(id) {
+      if (!confirm("Delete this tutorial from MongoDB?")) return;
+      const res = await fetch(`${API_BASE}/tutorials/${id}`, {
+        method: "DELETE",
+        headers: authHeaders()
+      });
+      if (res.ok) loadTutorials();
+    }
+
+    loadTutorials();
+    loadUsers();
+  </script>
+</body>
+</html>

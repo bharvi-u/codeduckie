@@ -12,8 +12,10 @@ public class User {
     private String name;
     private String email;
 
-    @JsonIgnore // Never send the hashed password back in JSON responses
+    @JsonIgnore
     private String password;
+
+    private String role = "USER";
 
     public User() {}
 
@@ -21,6 +23,7 @@ public class User {
         this.name = name;
         this.email = email;
         this.password = password;
+        this.role = "USER";
     }
 
     public String getId() { return id; }
@@ -34,4 +37,7 @@ public class User {
 
     public String getPassword() { return password; }
     public void setPassword(String password) { this.password = password; }
+
+    public String getRole() { return role != null ? role : "USER"; }
+    public void setRole(String role) { this.role = role; }
 }

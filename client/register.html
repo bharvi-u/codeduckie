@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Register — CodeDuckie</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: "Segoe UI", system-ui, sans-serif; }
+    body { min-height: 100vh; display: flex; background: #0f172a; color: #f8fafc; }
+
+    /* Left Brand Panel — CodeDuckie Dark Slate + Emerald Accent */
+    .brand-panel {
+      flex: 1.1;
+      background: linear-gradient(135deg, #090e1a 0%, #0f172a 60%, #064e3b 100%);
+      color: #f8fafc;
+      padding: 48px 56px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      border-right: 1px solid #1e293b;
+    }
+    .brand-logo { display: flex; align-items: center; gap: 12px; text-decoration: none; color: #f8fafc; }
+    .brand-logo .icon {
+      width: 44px; height: 44px; border-radius: 12px; background: #10b981;
+      color: #022c22; display: grid; place-items: center; font-weight: 800; font-size: 20px;
+    }
+    .brand-logo span { font-size: 26px; font-weight: 800; }
+    .brand-logo span em { color: #10b981; font-style: normal; }
+
+    .hero-text { margin: 40px 0 28px; }
+    .hero-text h1 { font-size: 38px; line-height: 1.15; font-weight: 800; color: #f8fafc; }
+    .hero-text h1 span { color: #10b981; }
+    .hero-text p { margin-top: 14px; color: #94a3b8; max-width: 420px; line-height: 1.6; }
+
+    .features { display: grid; gap: 16px; max-width: 400px; }
+    .feature-item { display: flex; align-items: center; gap: 14px; }
+    .feature-icon {
+      width: 40px; height: 40px; border-radius: 10px;
+      background: rgba(16, 185, 129, 0.14); border: 1px solid rgba(16, 185, 129, 0.25);
+      display: grid; place-items: center; font-size: 18px;
+    }
+    .feature-item strong { display: block; font-size: 15px; color: #f8fafc; }
+    .feature-item small { color: #94a3b8; font-size: 13px; }
+    .brand-footer { font-size: 18px; font-style: italic; color: #34d399; margin-top: 32px; }
+
+    /* Right Form Panel — CodeDuckie Dark Card */
+    .form-panel {
+      flex: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 48px 32px;
+      background: #0b1120;
+    }
+    .form-card { width: 100%; max-width: 420px; }
+    .eyebrow { color: #10b981; font-weight: 700; font-size: 14px; margin-bottom: 6px; }
+    .form-card h2 { font-size: 30px; color: #f8fafc; font-weight: 800; }
+    .subtitle { color: #94a3b8; margin: 8px 0 28px; font-size: 15px; line-height: 1.5; }
+
+    .field { margin-bottom: 18px; }
+    .field label { display: block; font-size: 13px; font-weight: 600; color: #e2e8f0; margin-bottom: 6px; }
+    .field input {
+      width: 100%; padding: 12px 14px;
+      background: #1e293b; color: #f8fafc;
+      border: 1.5px solid #334155; border-radius: 8px;
+      font-size: 15px; outline: none; transition: border-color 0.2s;
+    }
+    .field input::placeholder { color: #64748b; }
+    .field input:focus { border-color: #10b981; }
+
+    .row-between { display: flex; justify-content: space-between; align-items: center; margin-bottom: 22px; font-size: 13px; }
+    .row-between label { display: flex; align-items: center; gap: 6px; color: #94a3b8; cursor: pointer; }
+    .row-between a { color: #10b981; text-decoration: none; font-weight: 600; }
+    .row-between a:hover { color: #34d399; }
+
+    .btn-primary {
+      width: 100%; padding: 13px; border: none; border-radius: 8px;
+      background: #059669; color: #fff; font-size: 16px; font-weight: 700;
+      cursor: pointer; transition: background 0.2s;
+    }
+    .btn-primary:hover { background: #10b981; }
+    .btn-primary:disabled { opacity: 0.7; cursor: not-allowed; }
+
+    .error-msg {
+      background: rgba(239, 68, 68, 0.12); color: #fca5a5; border: 1px solid rgba(239, 68, 68, 0.35);
+      padding: 10px 12px; border-radius: 8px; font-size: 13px; margin-bottom: 16px; display: none;
+    }
+    .switch-text { text-align: center; margin-top: 22px; font-size: 14px; color: #94a3b8; }
+    .switch-text a { color: #10b981; font-weight: 700; text-decoration: none; }
+    .switch-text a:hover { color: #34d399; }
+
+    @media (max-width: 900px) {
+      .brand-panel { display: none; }
+    }
+  </style>
+</head>
+<body>
+  <div class="brand-panel">
+    <div>
+      <a href="index.html" class="brand-logo">
+        <div class="icon">CD</div>
+        <span>Code<em>Duckie</em></span>
+      </a>
+      <div class="hero-text">
+        <h1>Explore Your<br /><span>Courses</span></h1>
+        <p>Join CodeDuckie today and start mastering programming with structured tutorials and hands-on courses.</p>
+      </div>
+      <div class="features">
+        <div class="feature-item">
+          <div class="feature-icon">🎓</div>
+          <div><strong>Expert Instructors</strong><small>Learn from industry professionals</small></div>
+        </div>
+        <div class="feature-item">
+          <div class="feature-icon">▶️</div>
+          <div><strong>Interactive Lessons</strong><small>Learn at your own pace</small></div>
+        </div>
+        <div class="feature-item">
+          <div class="feature-icon">🏅</div>
+          <div><strong>Certificates</strong><small>Showcase your skills</small></div>
+        </div>
+        <div class="feature-item">
+          <div class="feature-icon">📈</div>
+          <div><strong>Track Progress</strong><small>Stay on top of your learning</small></div>
+        </div>
+      </div>
+    </div>
+    <div class="brand-footer">Your Learning Journey Starts Here →</div>
+  </div>
+
+  <div class="form-panel">
+    <div class="form-card">
+      <div class="eyebrow">Get Started</div>
+      <h2>Create an Account</h2>
+      <p class="subtitle">Join CodeDuckie and start learning today.</p>
+
+      <div id="authError" class="error-msg"></div>
+
+      <form id="registerForm">
+        <div class="field">
+          <label for="name">Full Name</label>
+          <input type="text" id="name" placeholder="Full Name" required />
+        </div>
+        <div class="field">
+          <label for="email">Email Address</label>
+          <input type="email" id="email" placeholder="you@example.com" required />
+        </div>
+        <div class="field">
+          <label for="password">Password</label>
+          <input type="password" id="password" placeholder="Minimum 6 characters" minlength="6" required />
+        </div>
+        <div class="field">
+          <label for="confirmPassword">Confirm Password</label>
+          <input type="password" id="confirmPassword" placeholder="Confirm Password" minlength="6" required />
+        </div>
+        <button type="submit" id="submitBtn" class="btn-primary">Register →</button>
+      </form>
+
+      <p class="switch-text">Already have an account? <a href="login.html">Login</a></p>
+    </div>
+  </div>
+
+  <script>
+    const API_BASE = "http://localhost:8000/api";
+
+    document.getElementById("registerForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const errorEl = document.getElementById("authError");
+      const btn = document.getElementById("submitBtn");
+      errorEl.style.display = "none";
+
+      const name = document.getElementById("name").value.trim();
+      const email = document.getElementById("email").value.trim();
+      const password = document.getElementById("password").value;
+      const confirmPassword = document.getElementById("confirmPassword").value;
+
+      if (password !== confirmPassword) {
+        errorEl.textContent = "Passwords do not match.";
+        errorEl.style.display = "block";
+        return;
+      }
+
+      btn.disabled = true;
+      btn.textContent = "Creating account...";
+
+      try {
+        const res = await fetch(`${API_BASE}/auth/register`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ name, email, password }),
+        });
+
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok) throw new Error(data.error || `Registration failed (${res.status})`);
+
+        localStorage.setItem("token", data.token);
+        localStorage.setItem("user", JSON.stringify(data.user || { name, email, role: "USER" }));
+        window.location.href = "index.html";
+      } catch (err) {
+        errorEl.textContent = err.message || "Could not connect to server on port 8000.";
+        errorEl.style.display = "block";
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "Register →";
+      }
+    });
+  </script>
+</body>
+</html>
