@@ -4,173 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Admin Dashboard — CodeDuckie</title>
-  <style>
-    * { box-sizing: border-box; margin: 0; padding: 0; font-family: "Segoe UI", system-ui, sans-serif; }
-    body { display: flex; min-height: 100vh; background: #0b1120; color: #f8fafc; }
-
-    /* Sidebar */
-    .sidebar {
-      width: 245px; background: #0f172a; border-right: 1px solid #1e293b;
-      display: flex; flex-direction: column; justify-content: space-between;
-      position: fixed; top: 0; left: 0; bottom: 0; padding: 20px 14px;
-    }
-    .brand { display: flex; align-items: center; gap: 10px; padding: 4px 10px 24px; text-decoration: none; color: #f8fafc; }
-    .brand-icon {
-      width: 38px; height: 38px; border-radius: 10px; background: #10b981;
-      color: #022c22; font-weight: 800; display: grid; place-items: center; font-size: 16px;
-    }
-    .brand span { font-size: 20px; font-weight: 800; }
-    .brand span em { color: #10b981; font-style: normal; }
-
-    .nav-group-label {
-      font-size: 11px; font-weight: 700; letter-spacing: 0.08em;
-      color: #64748b; padding: 14px 12px 6px; text-transform: uppercase;
-    }
-    .nav-btn {
-      width: 100%; display: flex; align-items: center; gap: 10px;
-      padding: 10px 12px; border: none; border-radius: 8px;
-      background: transparent; color: #cbd5e1; font-size: 14px; font-weight: 600;
-      cursor: pointer; text-align: left; transition: background 0.15s, color 0.15s; margin-bottom: 2px;
-    }
-    .nav-btn:hover { background: #1e293b; color: #fff; }
-    .nav-btn.active { background: #10b981; color: #022c22; }
-
-    .signout-btn {
-      width: 100%; display: flex; align-items: center; gap: 10px;
-      padding: 10px 12px; border: 1px solid #334155; border-radius: 8px;
-      background: transparent; color: #fca5a5; font-size: 14px; font-weight: 600;
-      cursor: pointer; transition: background 0.15s;
-    }
-    .signout-btn:hover { background: rgba(239, 68, 68, 0.15); }
-
-    /* Main Content */
-    .main { margin-left: 245px; flex: 1; display: flex; flex-direction: column; min-width: 0; }
-
-    /* Top Bar */
-    .topbar {
-      height: 68px; background: #0f172a; border-bottom: 1px solid #1e293b;
-      display: flex; align-items: center; justify-content: flex-end; gap: 16px; padding: 0 28px;
-    }
-    .visit-btn {
-      padding: 8px 16px; border-radius: 8px; background: #059669; color: #fff;
-      text-decoration: none; font-size: 14px; font-weight: 600; transition: background 0.15s;
-    }
-    .visit-btn:hover { background: #10b981; }
-    .admin-chip { display: flex; align-items: center; gap: 10px; font-size: 14px; font-weight: 600; }
-    .avatar {
-      width: 34px; height: 34px; border-radius: 50%; background: #1e293b;
-      border: 1.5px solid #10b981; color: #10b981; display: grid; place-items: center; font-weight: 800;
-    }
-
-    /* Page Body */
-    .content { padding: 28px; max-width: 1180px; width: 100%; }
-    .section { display: none; }
-    .section.active { display: block; }
-
-    /* Welcome Banner */
-    .banner {
-      background: linear-gradient(135deg, #064e3b 0%, #0f172a 70%);
-      border: 1px solid #1e293b; border-radius: 14px; padding: 28px 32px; margin-bottom: 24px;
-    }
-    .banner h1 { font-size: 28px; font-weight: 800; margin-bottom: 6px; }
-    .banner p { color: #94a3b8; font-size: 14px; }
-
-    /* Stat Cards */
-    .stats-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 18px; margin-bottom: 24px; }
-    .stat-card {
-      background: #0f172a; border: 1px solid #1e293b; border-radius: 14px; padding: 22px;
-      display: flex; flex-direction: column; gap: 10px;
-    }
-    .stat-icon {
-      width: 40px; height: 40px; border-radius: 10px;
-      background: rgba(16, 185, 129, 0.14); color: #10b981;
-      display: grid; place-items: center; font-size: 18px;
-    }
-    .stat-num { font-size: 30px; font-weight: 800; color: #f8fafc; }
-    .stat-label { font-size: 14px; color: #94a3b8; }
-
-    /* Card / Table */
-    .panel { background: #0f172a; border: 1px solid #1e293b; border-radius: 14px; padding: 22px; margin-bottom: 20px; }
-    .panel-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; gap: 12px; flex-wrap: wrap; }
-    .panel-header h2 { font-size: 18px; font-weight: 700; }
-
-    .btn {
-      padding: 8px 14px; border: none; border-radius: 7px; font-size: 13px; font-weight: 600;
-      cursor: pointer; transition: opacity 0.15s;
-    }
-    .btn:hover { opacity: 0.9; }
-    .btn-emerald { background: #059669; color: #fff; }
-    .btn-blue { background: #2563eb; color: #fff; }
-    .btn-red { background: #dc2626; color: #fff; }
-
-    table { width: 100%; border-collapse: collapse; font-size: 14px; }
-    th, td { padding: 12px; text-align: left; border-bottom: 1px solid #1e293b; }
-    th { color: #94a3b8; font-weight: 600; font-size: 12px; text-transform: uppercase; letter-spacing: 0.05em; }
-    .badge {
-      display: inline-block; padding: 3px 9px; border-radius: 999px; font-size: 12px; font-weight: 600;
-      background: rgba(16, 185, 129, 0.15); color: #34d399;
-    }
-
-    /* Form Grid */
-    .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-bottom: 14px; }
-    .field label { display: block; font-size: 12px; font-weight: 600; color: #cbd5e1; margin-bottom: 5px; }
-    .field input, .field textarea {
-      width: 100%; padding: 10px 12px; background: #1e293b; color: #f8fafc;
-      border: 1px solid #334155; border-radius: 8px; font-size: 14px; outline: none;
-    }
-    .field input:focus, .field textarea:focus { border-color: #10b981; }
-    .status-msg { font-size: 13px; margin-top: 10px; color: #34d399; }
-
-    @media (max-width: 768px) {
-      .sidebar { width: 200px; }
-      .main { margin-left: 200px; }
-      .form-grid { grid-template-columns: 1fr; }
-    }
-    /* Filter Bar */
-.filter-bar {
-  display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin-bottom: 18px;
-}
-.filter-bar input, .filter-bar select {
-  padding: 9px 14px; border-radius: 999px; border: 1px solid #334155;
-  background: #1e293b; color: #f8fafc; font-size: 13px; outline: none;
-}
-.filter-bar input { flex: 1; min-width: 200px; }
-.filter-bar input:focus, .filter-bar select:focus { border-color: #10b981; }
-
-/* Rich Table Cells */
-.course-cell { display: flex; align-items: center; gap: 12px; }
-.course-icon {
-  width: 38px; height: 38px; border-radius: 10px; background: rgba(16, 185, 129, 0.16);
-  color: #10b981; display: grid; place-items: center; font-size: 18px; flex-shrink: 0;
-}
-.course-meta { font-size: 12px; color: #94a3b8; margin-top: 2px; }
-.price-old { font-size: 12px; color: #64748b; text-decoration: line-through; display: block; }
-.price-sale { color: #f87171; font-weight: 700; display: block; }
-.price-off { font-size: 11px; color: #fca5a5; display: block; }
-.price-free { color: #34d399; font-weight: 700; }
-
-.status-select {
-  padding: 5px 10px; border-radius: 999px; border: 1px solid #065f46;
-  background: rgba(16, 185, 129, 0.15); color: #34d399; font-size: 12px; font-weight: 700;
-  cursor: pointer; outline: none;
-}
-.status-select.draft {
-  background: rgba(245, 158, 11, 0.15); color: #fbbf24; border-color: #92400e;
-}
-.status-select.archived {
-  background: rgba(100, 116, 139, 0.2); color: #cbd5e1; border-color: #475569;
-}
-
-.icon-actions { display: flex; gap: 6px; }
-.icon-btn {
-  width: 32px; height: 32px; border: none; border-radius: 8px; cursor: pointer;
-  display: grid; place-items: center; font-size: 14px; transition: opacity 0.15s;
-}
-.icon-btn:hover { opacity: 0.85; }
-.icon-view { background: rgba(16, 185, 129, 0.15); color: #34d399; }
-.icon-edit { background: rgba(59, 130, 246, 0.18); color: #60a5fa; }
-.icon-del  { background: rgba(239, 68, 68, 0.16); color: #f87171; }
-  </style>
+  <link rel="stylesheet" href="./css/theme.css">
 </head>
 <body>
   <!-- Sidebar -->
@@ -248,84 +82,45 @@
       </section>
 
       <!-- CATEGORIES -->
-<section id="sec-categories" class="section">
-  <div class="panel">
-    <div class="panel-header">
-      <h2>Categories</h2>
-    </div>
-    <table>
-      <thead>
-        <tr><th>Category</th><th>Tutorials Count</th></tr>
-      </thead>
-      <tbody id="categoriesBody"></tbody>
-    </table>
-  </div>
-</section>
 
+    <section id="sec-categories" class="section">
+      <div class="panel">
+        <div class="panel-header">
+          <h2>Categories</h2>
+          <span id="catCountLabel" style="font-size:13px;color:var(--text-secondary);"></span>
+        </div>
 
-      <section id="sec-courses" class="section">
-  <div class="panel">
-    <div class="panel-header">
-      <h2 id="formHeading">Add New Tutorial</h2>
-    </div>
-    <form id="tutorialForm">
-      <div class="form-grid">
-        <div class="field">
-          <label for="tutId">ID (slug)</label>
-          <input id="tutId" placeholder="e.g., spring-boot" required />
+        <div class="table-scroll">
+          <table>
+            <thead>
+              <tr>
+                <th>Category</th>
+                <th>Tutorials Count</th>
+                <th style="width:120px;">Action</th>
+              </tr>
+            </thead>
+            <tbody id="categoriesBody"></tbody>
+          </table>
         </div>
-        <div class="field">
-          <label for="tutTitle">Course / Tutorial Title</label>
-          <input id="tutTitle" placeholder="e.g., Spring Boot Mastery" required />
-        </div>
-        <div class="field">
-          <label for="tutCategory">Category</label>
-          <input id="tutCategory" placeholder="e.g., backend" required />
-        </div>
-        <div class="field">
-          <label for="tutInstructor">Instructor</label>
-          <input id="tutInstructor" placeholder="e.g., Bharvi Undhad" value="Admin" />
-        </div>
-        <div class="field">
-          <label for="tutLevel">Level</label>
-          <select id="tutLevel" style="width:100%;padding:10px 12px;background:#1e293b;color:#f8fafc;border:1px solid #334155;border-radius:8px;">
-            <option value="Beginner">Beginner</option>
-            <option value="Intermediate">Intermediate</option>
-            <option value="Advanced">Advanced</option>
-            <option value="All levels">All levels</option>
-          </select>
-        </div>
-        <div class="field">
-          <label for="tutStatusSelect">Status</label>
-          <select id="tutStatusSelect" style="width:100%;padding:10px 12px;background:#1e293b;color:#f8fafc;border:1px solid #334155;border-radius:8px;">
-            <option value="Active">Active</option>
-            <option value="Draft">Draft</option>
-            <option value="Archived">Archived</option>
-          </select>
-        </div>
-        <div class="field">
-          <label for="tutPrice">Regular Price (₹ INR — 0 for Free)</label>
-          <input id="tutPrice" type="number" min="0" value="0" required />
-        </div>
-        <div class="field">
-          <label for="tutDiscountPrice">Sale Price (₹ INR — optional)</label>
-          <input id="tutDiscountPrice" type="number" min="0" placeholder="Leave empty for no discount" />
+
+        <div class="panel-footer-bar">
+          <input
+            id="newCategoryInput"
+            type="text"
+            placeholder="New category name (e.g., devops)"
+            style="max-width:280px;padding:10px 14px;border-radius:var(--radius-pill);border:1px solid var(--border-light);background:var(--bg-canvas);font-size:13px;"
+          />
+          <button type="button" class="btn btn-emerald" onclick="addCategory()">+ Add New Category</button>
         </div>
       </div>
-      <div class="field" style="margin-bottom:14px;">
-        <label for="tutDesc">Short Description</label>
-        <input id="tutDesc" placeholder="What will learners build?" required />
-      </div>
-      <button type="submit" id="saveTutBtn" class="btn btn-emerald">Publish Tutorial</button>
-      <button type="button" id="cancelEditBtn" class="btn" style="background:#334155;color:#fff;display:none;margin-left:8px;" onclick="resetTutForm()">Cancel</button>
-      <div id="tutStatus" class="status-msg"></div>
-    </form>
-  </div>
+    </section>
 
+<!-- TUTORIALS / COURSES -->
+<section id="sec-courses" class="section">
   <div class="panel">
     <div class="panel-header">
       <h2>All Tutorials</h2>
-      <span id="courseCountLabel" style="font-size:13px;color:#94a3b8;"></span>
+      <span id="courseCountLabel" style="font-size:13px;color:var(--text-secondary);"></span>
     </div>
 
     <!-- Filter Bar -->
@@ -347,7 +142,7 @@
       </select>
     </div>
 
-    <div style="overflow-x:auto;">
+    <div class="table-scroll">
       <table>
         <thead>
           <tr>
@@ -363,8 +158,105 @@
         <tbody id="coursesBody"></tbody>
       </table>
     </div>
+
+    <!-- Bottom button to open Add New Tutorial modal -->
+    <div class="panel-footer-bar">
+      <button type="button" class="btn btn-emerald" onclick="openTutorialModal()">+ Add New Tutorial</button>
+    </div>
   </div>
 </section>
+
+<!-- ADD / EDIT TUTORIAL MODAL -->
+
+
+<!-- VIEW TUTORIAL DETAILS MODAL -->
+<div id="viewTutorialModal" class="admin-modal-overlay">
+  <div class="admin-modal-card">
+    <div class="admin-modal-header">
+      <h2 id="viewTutTitle">Tutorial Details</h2>
+      <button type="button" class="admin-modal-close" onclick="closeViewModal()">&times;</button>
+    </div>
+
+    <div id="viewTutBody" style="display:flex;flex-direction:column;gap:14px;font-size:14px;"></div>
+
+    <div class="panel-footer-bar">
+      <a href="index.html" target="_blank" class="btn btn-soft">↗ Open Website</a>
+      <button type="button" id="viewEditBtn" class="btn btn-emerald">Edit Tutorial</button>
+      <button type="button" class="btn btn-soft" onclick="closeViewModal()">Close</button>
+    </div>
+  </div>
+</div>
+
+
+
+
+<div id="tutorialModal" class="admin-modal-overlay">
+  <div class="admin-modal-card">
+    <div class="admin-modal-header">
+      <h2 id="formHeading">Add New Tutorial</h2>
+      <button type="button" class="admin-modal-close" onclick="closeTutorialModal()">&times;</button>
+    </div>
+
+    <form id="tutorialForm">
+      <div class="form-grid">
+        <div class="field">
+          <label for="tutId">ID (slug)</label>
+          <input id="tutId" placeholder="e.g., spring-boot" required />
+        </div>
+        <div class="field">
+          <label for="tutTitle">Course / Tutorial Title</label>
+          <input id="tutTitle" placeholder="e.g., Spring Boot Mastery" required />
+        </div>
+        <div class="field">
+        <label for="tutCategory">Category</label>
+        <select id="tutCategory" required>
+          <option value="">Select a category...</option>
+        </select>
+        </div>
+        <div class="field">
+          <label for="tutInstructor">Instructor</label>
+          <input id="tutInstructor" placeholder="e.g., Bharvi Undhad" value="Admin" />
+        </div>
+        <div class="field">
+          <label for="tutLevel">Level</label>
+          <select id="tutLevel">
+            <option value="Beginner">Beginner</option>
+            <option value="Intermediate">Intermediate</option>
+            <option value="Advanced">Advanced</option>
+            <option value="All levels">All levels</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="tutStatusSelect">Status</label>
+          <select id="tutStatusSelect">
+            <option value="Active">Active</option>
+            <option value="Draft">Draft</option>
+            <option value="Archived">Archived</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="tutPrice">Regular Price (₹ INR — 0 for Free)</label>
+          <input id="tutPrice" type="number" min="0" value="0" required />
+        </div>
+        <div class="field">
+          <label for="tutDiscountPrice">Sale Price (₹ INR — optional)</label>
+          <input id="tutDiscountPrice" type="number" min="0" placeholder="Leave empty for no discount" />
+        </div>
+      </div>
+      <div class="field" style="margin-bottom:14px;">
+        <label for="tutDesc">Short Description</label>
+        <input id="tutDesc" placeholder="What will learners build?" required />
+      </div>
+      <div class="panel-footer-bar" style="border-top:none;margin-top:0;padding-top:0;">
+        <button type="button" id="cancelEditBtn" class="btn btn-soft" onclick="closeTutorialModal()">Cancel</button>
+        <button type="submit" id="saveTutBtn" class="btn btn-emerald">Publish Tutorial</button>
+      </div>
+      <div id="tutStatus" class="status-msg"></div>
+    </form>
+  </div>
+</div>
+
+
 
       <!-- USERS -->
       <section id="sec-users" class="section">
@@ -483,12 +375,7 @@
       `).join("") || `<tr><td colspan="4" style="color:#64748b;">No tutorials yet.</td></tr>`;
 
       // Categories table
-      document.getElementById("categoriesBody").innerHTML = Object.entries(catCounts).map(([cat, count]) => `
-        <tr>
-          <td><span class="badge">${cat.toUpperCase()}</span></td>
-          <td>${count}</td>
-        </tr>
-      `).join("") || `<tr><td colspan="2" style="color:#64748b;">No categories yet.</td></tr>`;
+      renderCategories(catCounts);
 
       // Render filtered tutorials table
       renderAdminCourses();
@@ -498,6 +385,8 @@
     function renderAdminCourses() {
       const q = (document.getElementById("filterSearch")?.value || "").toLowerCase();
       const catFilter = (document.getElementById("filterCategory")?.value || "").toLowerCase();
+      // Keep Add/Edit Tutorial category dropdown in sync
+              
       const statusFilter = document.getElementById("filterStatus")?.value || "";
       const priceFilter = document.getElementById("filterPrice")?.value || "";
 
@@ -538,7 +427,7 @@
               <div class="course-meta">Admin-added</div>
             </td>
             <td><span class="badge">${(t.category || "general").toUpperCase()}</span></td>
-            <td style="font-size:13px;color:#cbd5e1;">${chapters} ${chapters === 1 ? "Chapter" : "Chapters"}</td>
+            <td style="font-size:13px;color:var(--text-secondary);">${chapters} ${chapters === 1 ? "Chapter" : "Chapters"}</td>
             <td>${formatPriceCell(t)}</td>
             <td>
               <select class="status-select ${statusCls}" onchange="changeTutorialStatus('${id}', this.value)">
@@ -549,9 +438,9 @@
             </td>
             <td>
               <div class="icon-actions">
-                <a class="icon-btn icon-view" title="View on website" href="index.html" target="_blank">👁</a>
+                <button type="button" class="icon-btn icon-view" title="View details" onclick="viewTutorialDetails('${id}')">👁</button>
                 <button class="icon-btn icon-edit" title="Edit tutorial" onclick="editTutorial('${id}')">✏️</button>
-                <button class="icon-btn icon-del" title="Delete tutorial" onclick="deleteTutorial('${id}')">🗑</button>
+                <button class="icon-btn icon-del" title="Delete tutorial" onclick="deleteTutorial('${id}')">❌</button>
               </div>
             </td>
           </tr>
@@ -623,6 +512,7 @@
         statusEl.textContent = editingId ? "Tutorial updated!" : "Tutorial published!";
         resetTutForm();
         loadTutorials();
+        closeTutorialModal();
       } else {
         const err = await res.json().catch(() => ({}));
         statusEl.style.color = "#fca5a5";
@@ -647,7 +537,7 @@
       document.getElementById("formHeading").textContent = "Edit Tutorial";
       document.getElementById("saveTutBtn").textContent = "Update Tutorial";
       document.getElementById("cancelEditBtn").style.display = "inline-block";
-      window.scrollTo({ top: 0, behavior: "smooth" });
+      openTutorialModal();
     }
 
     function resetTutForm() {
@@ -670,6 +560,174 @@
       });
       if (res.ok) loadTutorials();
     }
+
+
+    // ---------- Modal Open / Close ----------
+function openTutorialModal() {
+  const formCatSelect = document.getElementById("tutCategory");
+  if (!formCatSelect || formCatSelect.options.length <= 1) {
+    alert("Please add a category in the Categories tab first before adding a tutorial.");
+    switchSection("categories");
+    return;
+  }
+  document.getElementById("tutorialModal").classList.add("open");
+}
+
+function closeTutorialModal() {
+  document.getElementById("tutorialModal").classList.remove("open");
+  resetTutForm();
+}
+
+
+function viewTutorialDetails(id) {
+  const t = tutorialsCache.find(x => String(x.id || x._id) === String(id));
+  if (!t) return;
+
+  const status = t.status || "Active";
+  const chapters = t.chapters || [];
+  const priceHtml = formatPriceCell(t);
+
+  document.getElementById("viewTutTitle").textContent = t.title || "Tutorial Details";
+  document.getElementById("viewTutBody").innerHTML = `
+    <div class="form-grid" style="background:var(--bg-canvas);padding:16px;border-radius:var(--radius-md);margin-bottom:0;">
+      <div>
+        <div style="font-size:11px;font-weight:700;color:var(--text-muted);text-transform:uppercase;">ID (Slug)</div>
+        <div><code>${id}</code></div>
+      </div>
+      <div>
+        <div style="font-size:11px;font-weight:700;color:var(--text-muted);text-transform:uppercase;">Category</div>
+        <div><span class="badge">${(t.category || "general").toUpperCase()}</span></div>
+      </div>
+      <div>
+        <div style="font-size:11px;font-weight:700;color:var(--text-muted);text-transform:uppercase;">Instructor</div>
+        <div>${t.instructor || "Admin"}</div>
+      </div>
+      <div>
+        <div style="font-size:11px;font-weight:700;color:var(--text-muted);text-transform:uppercase;">Level</div>
+        <div>${t.level || "Beginner"}</div>
+      </div>
+      <div>
+        <div style="font-size:11px;font-weight:700;color:var(--text-muted);text-transform:uppercase;">Status</div>
+        <div><span class="status-select ${status.toLowerCase()}" style="display:inline-block;pointer-events:none;">${status}</span></div>
+      </div>
+      <div>
+        <div style="font-size:11px;font-weight:700;color:var(--text-muted);text-transform:uppercase;">Price</div>
+        <div>${priceHtml}</div>
+      </div>
+    </div>
+
+    <div>
+      <div style="font-size:12px;font-weight:700;color:var(--text-secondary);margin-bottom:4px;">Description</div>
+      <p style="margin:0;color:var(--text-primary);line-height:1.6;">${t.description || "No description provided."}</p>
+    </div>
+
+    <div>
+      <div style="font-size:12px;font-weight:700;color:var(--text-secondary);margin-bottom:6px;">
+        Chapters (${chapters.length})
+      </div>
+      <ul style="margin:0;padding-left:20px;color:var(--text-primary);">
+        ${chapters.length
+          ? chapters.map(ch => `<li style="margin-bottom:4px;"><strong>${ch.title || "Untitled"}</strong></li>`).join("")
+          : `<li style="color:var(--text-muted);">No chapters added yet.</li>`
+        }
+      </ul>
+    </div>
+  `;
+
+  document.getElementById("viewEditBtn").onclick = () => {
+    closeViewModal();
+    editTutorial(id);
+  };
+
+  document.getElementById("viewTutorialModal").classList.add("open");
+}
+
+function closeViewModal() {
+  document.getElementById("viewTutorialModal").classList.remove("open");
+}
+
+
+
+// ---------- Categories (Custom + Derived from Tutorials) ----------
+function getCustomCategories() {
+  return JSON.parse(localStorage.getItem("customCategories") || "[]");
+}
+
+function saveCustomCategories(list) {
+  localStorage.setItem("customCategories", JSON.stringify(list));
+}
+
+    function renderCategories(catCounts) {
+  const custom = getCustomCategories();
+  const allCats = new Set([...Object.keys(catCounts), ...custom]);
+  const rows = [...allCats].sort();
+
+  const label = document.getElementById("catCountLabel");
+  if (label) label.textContent = `${rows.length} categories`;
+
+  document.getElementById("categoriesBody").innerHTML = rows.map(cat => {
+    const count = catCounts[cat] || 0;
+    return `
+      <tr>
+        <td><span class="badge">${cat.toUpperCase()}</span></td>
+        <td>${count}</td>
+        <td>
+          <button
+            type="button"
+            class="btn btn-soft"
+            style="padding:5px 12px;font-size:12px;color:var(--accent-coral);"
+            onclick="removeCategory('${cat}', ${count})"
+          >
+            Remove
+          </button>
+        </td>
+      </tr>
+    `;
+  }).join("") || `<tr><td colspan="3" style="color:var(--text-muted);">No categories yet.</td></tr>`;
+
+  // Keep category filter dropdown in sync
+  const catSelect = document.getElementById("filterCategory");
+  if (catSelect) {
+    const current = catSelect.value;
+    catSelect.innerHTML = `<option value="">All Categories</option>` +
+      rows.map(c => `<option value="${c}">${c.toUpperCase()}</option>`).join("");
+    catSelect.value = current;
+  }
+
+  // Keep Add/Edit Tutorial category dropdown in sync
+  const formCatSelect = document.getElementById("tutCategory");
+  if (formCatSelect) {
+    const current = formCatSelect.value;
+    formCatSelect.innerHTML = `<option value="">Select a category...</option>` +
+      rows.map(c => `<option value="${c}">${c.toUpperCase()}</option>`).join("");
+    formCatSelect.value = current;
+  }
+}
+
+function addCategory() {
+  const input = document.getElementById("newCategoryInput");
+  const name = (input.value || "").trim().toLowerCase();
+  if (!name) return;
+
+  const custom = getCustomCategories();
+  if (!custom.includes(name)) {
+    custom.push(name);
+    saveCustomCategories(custom);
+  }
+  input.value = "";
+  loadTutorials();
+}
+
+function removeCategory(cat, count) {
+  if (count > 0) {
+    alert(`Cannot remove "${cat}" while ${count} tutorial(s) use it. Change or delete those tutorials first.`);
+    return;
+  }
+  const custom = getCustomCategories().filter(c => c !== cat);
+  saveCustomCategories(custom);
+  loadTutorials();
+}
+
 
     loadTutorials();
     loadUsers();

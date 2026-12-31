@@ -7,6 +7,7 @@
   <link rel="stylesheet" href="css/style.css" />
   <link rel="stylesheet" href="css/reader.css" />
   <link rel="stylesheet" href="css/ide.css" />
+  <link rel="stylesheet" href="./css/theme.css">
   
 </head>
 <body>
@@ -26,12 +27,16 @@
 
 <nav class="nav-links">
         <a href="#" class="active" data-view="home">Home</a>
-        <a href="#tutorialGrid" onclick="event.preventDefault(); navigateTo('home'); document.querySelector('#homeView .section')?.scrollIntoView({ behavior: 'smooth' });">Tutorials</a>
+        <a href="#tutorialGrid" >Tutorials</a>
         <a href="#" data-view="ide">Coding Ground</a>
       </nav>
 
-      <div class="nav-actions">
-        <button class="btn-icon" id="themeToggle" title="Toggle dark mode">🌙</button>
+              <div class="nav-actions">
+              <button type="button" id="cartBtn" class="cart-nav-btn" onclick="openCartDrawer()">🛒 <span id="cartCount" class="cart-badge">0</span>
+              </button>
+
+
+
         <button class="btn-outline" id="loginBtn">Login</button>
         <button id="registerBtn" class="btn-outline" style="margin-left: 8px;">Register</button>
         <div id="userMenu" class="user-menu hidden">
@@ -42,7 +47,7 @@
       </div>
 
       </div>
-    </div>
+    
 
     <!-- TutorialsPoint-style horizontal topic strip -->
     <div class="sub-nav">
@@ -187,18 +192,7 @@
             </div>
           </div>
         </div>
-      </div>
-
-      <button
-        type="button"
-        class="carousel-btn next"
-        id="carouselNext"
-        aria-label="Next slide"
-      >
-        &#10095;
-      </button>
-    </div>
-    </div>
+      
 
 
     
@@ -557,6 +551,84 @@
     
   </div>
 </div>
+
+<!-- Purchase / Enroll Modal -->
+<div id="buyModal" class="cd-modal-overlay hidden">
+  <div class="cd-modal-card">
+    <button type="button" id="buyModalClose" class="cd-modal-close">&times;</button>
+    <span id="buyCategory" class="badge">CATEGORY</span>
+    <h2 id="buyTitle" style="margin:10px 0 6px;">Course Title</h2>
+    <p id="buyDesc" style="color:var(--text-secondary);font-size:13px;margin:0 0 18px;"></p>
+
+    <div class="buy-price-box">
+      <div style="font-size:12px;color:var(--text-muted);font-weight:600;">Course Price</div>
+      <div id="buyPriceDisplay" style="font-size:24px;font-weight:800;color:var(--indigo-800);margin-top:2px;">₹0</div>
+    </div>
+
+    <div style="display:flex;gap:10px;margin-top:20px;">
+      <button type="button" id="buyConfirmBtn" class="btn-primary" style="flex:1;">Buy Now & Unlock →</button>
+      <button type="button" id="buyCancelBtn" class="btn-soft">Cancel</button>
+    </div>
+  </div>
+</div>
+
+
+
+
+<!-- CATEGORY COURSES MODAL (opens when clicking a category) -->
+<div id="categoryShopModal" class="cd-modal-overlay hidden">
+  <div class="cd-modal-card cd-modal-wide">
+    <button type="button" class="cd-modal-close" onclick="closeCategoryShopModal()">&times;</button>
+    <span class="badge">CATEGORY</span>
+    <h2 id="catShopTitle" style="margin:8px 0 4px;">Category Courses</h2>
+    <p id="catShopSub" style="color:var(--text-secondary);font-size:13px;margin:0 0 18px;"></p>
+    <div id="catShopGrid" class="cat-shop-grid"></div>
+  </div>
+</div>
+
+<!-- SHOPPING CART DRAWER -->
+<div id="cartOverlay" class="cart-overlay hidden" onclick="closeCartDrawer()"></div>
+<aside id="cartDrawer" class="cart-drawer">
+  <div class="cart-drawer-header">
+    <h2>Your Cart <span id="cartDrawerCount" style="color:var(--text-muted);font-size:15px;">(0)</span></h2>
+    <button type="button" class="cd-modal-close" style="position:static;" onclick="closeCartDrawer()">&times;</button>
+  </div>
+
+  <div id="cartItemsBody" class="cart-items-body"></div>
+
+  <div class="cart-drawer-footer">
+    <div class="cart-total-row">
+      <span>Total</span>
+      <strong id="cartTotalPrice">₹0.00</strong>
+    </div>
+    <button type="button" id="checkoutBtn" class="btn-primary" style="width:100%;" onclick="checkoutCart()">
+      Proceed to Payment →
+    </button>
+  </div>
+</aside>
+
+<!-- CHECKOUT / PAYMENT MODAL -->
+<div id="paymentModal" class="cd-modal-overlay hidden">
+  <div class="cd-modal-card">
+    <button type="button" class="cd-modal-close" onclick="closePaymentModal()">&times;</button>
+    <span class="badge">CHECKOUT</span>
+    <h2 style="margin:8px 0 4px;">Complete Your Purchase</h2>
+    <p style="color:var(--text-secondary);font-size:13px;margin:0 0 16px;">Unlock instant access to your selected CodeDuckie courses.</p>
+
+    <div id="paymentSummary" class="buy-price-box" style="margin-bottom:16px;"></div>
+
+    <div style="display:flex;flex-direction:column;gap:8px;margin-bottom:16px;">
+      <label class="pay-option"><input type="radio" name="payMethod" value="upi" checked /> UPI / QR (GPay, PhonePe, Paytm)</label>
+      <label class="pay-option"><input type="radio" name="payMethod" value="card" /> Credit / Debit Card</label>
+      <label class="pay-option"><input type="radio" name="payMethod" value="netbanking" /> Net Banking</label>
+    </div>
+
+    <button type="button" class="btn-primary" style="width:100%;" onclick="confirmPayment()">
+      Pay & Unlock Courses →
+    </button>
+  </div>
+</div>
+
 
 
 

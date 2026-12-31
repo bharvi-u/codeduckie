@@ -81,12 +81,102 @@ function navigateFromMenu(view) {
 function filterFromMenu(category) {
   closeCategoriesMenu();
   navigateTo("home");
-  activeCategory = category;
+  activeCategory = (category || "all").toLowerCase();
   document.querySelectorAll(".pill").forEach((p) => {
-    p.classList.toggle("active", p.dataset.category === category);
+    p.classList.toggle("active", p.dataset.category === activeCategory);
   });
   renderCards();
   document.querySelector(".section")?.scrollIntoView({ behavior: "smooth", block: "start" });
+}
+
+/* ===== Sync Admin Categories onto index.html ===== */
+function syncAdminCategories() {
+  const customCats = JSON.parse(localStorage.getItem("customCategories") || "[]");
+  const catCounts = {};
+
+  tutorials.forEach((t) => {
+    if (t.status && t.status !== "Active") return;
+    const c = (t.category || "general").toLowerCase().trim();
+    catCounts[c] = (catCounts[c] || 0) + 1;
+  });
+
+  customCats.forEach((c) => {
+    const clean = (c || "").toLowerCase().trim();
+    if (clean && !(clean in catCounts)) {
+      catCounts[clean] = 0;
+    }
+  });
+
+  const sortedCats = Object.keys(catCounts).sort();
+
+  // 1. Update Filter Pills above #tutorialGrid
+  const pillsWrap = document.querySelector(".filter-pills");
+  if (pillsWrap) {
+    pillsWrap.innerHTML =
+      `<button class="pill ${activeCategory === "all" ? "active" : ""}" data-category="all">All</button>` +
+      sortedCats
+        .map(
+          (cat) =>
+            `<button class="pill ${activeCategory === cat ? "active" : ""}" data-category="${cat}">${cat.toUpperCase()}</button>`
+        )
+        .join("");
+
+    pillsWrap.querySelectorAll(".pill").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        pillsWrap.querySelectorAll(".pill").forEach((p) => p.classList.remove("active"));
+        btn.classList.add("active");
+        activeCategory = btn.dataset.category;
+        renderCards();
+      });
+    });
+  }
+
+  // 2. Update "Top Categories" grid band on home view
+  const topCatGrid = document.querySelector(".tp-cat-grid");
+  if (topCatGrid) {
+    topCatGrid.innerHTML =
+      sortedCats
+        .map((cat) => {
+          const count = catCounts[cat] || 0;
+          const label = cat.charAt(0).toUpperCase() + cat.slice(1);
+          return `
+            <div class="tp-cat-card" onclick="openCategoryShop('${cat}')">
+              <div class="tp-cat-icon">${label.slice(0, 2).toUpperCase()}</div>
+              <h4>${label}</h4>
+              <span>${count} ${count === 1 ? "Tutorial" : "Tutorials"}</span>
+            </div>
+          `;
+        })
+        .join("") || `<p style="color:var(--text-secondary);">No categories added yet.</p>`;
+  }
+
+  // 3. Update "All Categories" view grid (#categoriesView)
+  const catPageGrid = document.querySelector(".cat-page-grid");
+  if (catPageGrid) {
+    catPageGrid.innerHTML = sortedCats
+      .map((cat) => {
+        const label = cat.charAt(0).toUpperCase() + cat.slice(1);
+        const matching = tutorials.filter((t) => (t.category || "").toLowerCase() === cat);
+        const listHtml = matching.length
+          ? matching.map((t) => `<li onclick="openTutorial('${t.id || t._id}')">${t.title}</li>`).join("")
+          : `<li style="color:var(--text-muted);cursor:default;">No tutorials yet</li>`;
+        return `
+          <div class="cat-dir-card">
+            <h3>${label}</h3>
+            <ul>${listHtml}</ul>
+          </div>
+        `;
+      })
+      .join("");
+  }
+
+  // 4. Update horizontal sub-nav strip
+  const subNav = document.querySelector(".sub-nav-inner");
+  if (subNav) {
+    subNav.innerHTML =
+      sortedCats.map((cat) => `<button onclick="openCategoryShop('${cat}')">${cat.toUpperCase()}</button>`).join("") +
+      `<button onclick="navigateTo('ide')">ONLINE IDE</button>`;
+  }
 }
 
 /* ===== Fetch Tutorials from Backend API ===== */
@@ -100,9 +190,12 @@ async function loadTutorials() {
     const res = await fetch(`${API_BASE}/tutorials`);
     if (!res.ok) throw new Error(`HTTP ${res.status}`);
     tutorials = await res.json();
+    syncAdminCategories();
     renderCards();
   } catch (err) {
     console.error("Failed to fetch tutorials:", err);
+    tutorials = [];
+    syncAdminCategories();
     if (grid) {
       grid.innerHTML = `<p class="empty-state">Could not connect to backend API. Make sure the Spring Boot server is running on port 8000.</p>`;
     }
@@ -117,16 +210,17 @@ function renderCards() {
   const query = (document.getElementById("searchInput")?.value || "").toLowerCase();
 
   const filtered = tutorials.filter((tut) => {
-    const matchCategory = activeCategory === "all" || tut.category === activeCategory;
+    const tutCat = (tut.category || "general").toLowerCase().trim();
+    const matchCategory = activeCategory === "all" || tutCat === activeCategory;
     const matchQuery =
       (tut.title || "").toLowerCase().includes(query) ||
       (tut.description || "").toLowerCase().includes(query) ||
-      (tut.category || "").toLowerCase().includes(query);
+      tutCat.includes(query);
     return matchCategory && matchQuery;
   });
 
   if (filtered.length === 0) {
-    grid.innerHTML = `<p class="empty-state">No tutorials found for "${query}".</p>`;
+    grid.innerHTML = `<p class="empty-state">No tutorials found${query ? ` for "${query}"` : ""}.</p>`;
     return;
   }
 
@@ -136,7 +230,7 @@ function renderCards() {
       const chapterCount = tut.chapters?.length || 0;
       const priceLabel = tut.price > 0 ? `₹${tut.price}` : "Free";
       return `
-      <div class="card" onclick="openTutorial('${cardId}')" style="cursor: pointer;">
+      <div class="card" data-category="${(tut.category || "general").toLowerCase()}" onclick="openTutorial('${cardId}')" style="cursor: pointer;">
         <span class="badge">${(tut.category || "GENERAL").toUpperCase()}</span>
         <h3>${tut.title || "Untitled Tutorial"}</h3>
         <p>${tut.description || ""}</p>
@@ -150,25 +244,109 @@ function renderCards() {
     .join("");
 }
 
-/* ===== Reader View ===== */
+
+/* ===== Purchased Courses Helper (temporary until POST /api/enrollments) ===== */
+function getPurchasedKey() {
+  const user = JSON.parse(localStorage.getItem("user") || "null");
+  return user?.email ? `purchased_${user.email}` : "purchased_guest";
+}
+
+function getPurchasedCourses() {
+  return JSON.parse(localStorage.getItem(getPurchasedKey()) || "[]");
+}
+
+function markCoursePurchased(id) {
+  const list = getPurchasedCourses();
+  if (!list.includes(String(id))) {
+    list.push(String(id));
+    localStorage.setItem(getPurchasedKey(), JSON.stringify(list));
+  }
+}
+
+/* ===== Buy Modal ===== */
+function openBuyModal(tutorial) {
+  const id = String(tutorial.id || tutorial._id);
+  const price = Number(tutorial.price || 0);
+  const sale =
+    tutorial.discountPrice !== null &&
+    tutorial.discountPrice !== undefined &&
+    tutorial.discountPrice !== ""
+      ? Number(tutorial.discountPrice)
+      : null;
+
+  const finalPrice = sale !== null && sale >= 0 && sale < price ? sale : price;
+
+  document.getElementById("buyCategory").textContent = (tutorial.category || "GENERAL").toUpperCase();
+  document.getElementById("buyTitle").textContent = tutorial.title || "Untitled Tutorial";
+  document.getElementById("buyDesc").textContent = tutorial.description || "";
+
+  document.getElementById("buyPriceDisplay").innerHTML =
+    sale !== null && sale >= 0 && sale < price
+      ? `<span style="font-size:15px;color:var(--text-muted);text-decoration:line-through;margin-right:8px;">₹${price.toFixed(2)}</span>₹${sale.toFixed(2)}`
+      : `₹${finalPrice.toFixed(2)}`;
+
+  const modal = document.getElementById("buyModal");
+  modal.classList.remove("hidden");
+
+  const close = () => modal.classList.add("hidden");
+  document.getElementById("buyModalClose").onclick = close;
+  document.getElementById("buyCancelBtn").onclick = close;
+
+  document.getElementById("buyConfirmBtn").onclick = () => {
+    // TODO: Wire to POST /api/enrollments on Spring Boot backend
+    markCoursePurchased(id);
+    close();
+    currentTutorialId = id;
+    currentChapterIndex = 0;
+    navigateTo("reader");
+    renderReader();
+  };
+}
+
+/* ===== Reader View (with Login & Price Gate) ===== */
 function openTutorial(id, chapterIndex = 0) {
   const tutorial = tutorials.find((t) => String(t.id || t._id) === String(id));
   if (!tutorial) {
-    console.warn("Tutorial not found for id:", id, "Available:", tutorials);
+    console.warn("Tutorial not found for id:", id);
     return;
   }
 
+  const token = localStorage.getItem("token");
+  const price = Number(tutorial.price || 0);
+  const isPaid = price > 0;
+  const isPurchased = getPurchasedCourses().includes(String(tutorial.id || tutorial._id));
+
+  // 1. Not logged in → send to login
+  if (!token) {
+    alert(
+      isPaid
+        ? `Please log in to purchase "${tutorial.title}" (₹${price}).`
+        : `Please log in to access "${tutorial.title}".`
+    );
+    window.location.href = "login.html";
+    return;
+  }
+
+  // 2. Logged in + Paid + Not yet purchased → open Buy modal
+  if (isPaid && !isPurchased) {
+    openBuyModal(tutorial);
+    return;
+  }
+
+  // 3. Free OR already purchased → open reader
   currentTutorialId = tutorial.id || tutorial._id;
   currentChapterIndex = chapterIndex;
   navigateTo("reader");
   renderReader();
 }
 
+
 function renderReader() {
-  const tutorial = tutorials.find((t) => t.id === currentTutorialId);
+  const tutorial = tutorials.find((t) => String(t.id || t._id) === String(currentTutorialId));
   if (!tutorial) return;
 
-  const chapter = tutorial.chapters[currentChapterIndex] || tutorial.chapters[0];
+  const chapters = tutorial.chapters || [];
+  const chapter = chapters[currentChapterIndex] || chapters[0] || { title: "Introduction", content: "" };
 
   const sidebarTitle = document.getElementById("sidebarTitle");
   const chapterList = document.getElementById("chapterList");
@@ -184,10 +362,10 @@ function renderReader() {
   if (chapterBody) chapterBody.innerHTML = chapter.content || "";
 
   if (chapterList) {
-    chapterList.innerHTML = tutorial.chapters
+    chapterList.innerHTML = chapters
       .map(
         (ch, idx) => `
-        <li class="${idx === currentChapterIndex ? "active" : ""}" onclick="openTutorial('${tutorial.id}', ${idx})">
+        <li class="${idx === currentChapterIndex ? "active" : ""}" onclick="openTutorial('${currentTutorialId}', ${idx})">
           ${ch.title}
         </li>
       `
@@ -198,15 +376,15 @@ function renderReader() {
   if (prevBtn) {
     prevBtn.disabled = currentChapterIndex === 0;
     prevBtn.onclick = () => {
-      if (currentChapterIndex > 0) openTutorial(tutorial.id, currentChapterIndex - 1);
+      if (currentChapterIndex > 0) openTutorial(currentTutorialId, currentChapterIndex - 1);
     };
   }
 
   if (nextBtn) {
-    nextBtn.disabled = currentChapterIndex === tutorial.chapters.length - 1;
+    nextBtn.disabled = currentChapterIndex >= chapters.length - 1;
     nextBtn.onclick = () => {
-      if (currentChapterIndex < tutorial.chapters.length - 1) {
-        openTutorial(tutorial.id, currentChapterIndex + 1);
+      if (currentChapterIndex < chapters.length - 1) {
+        openTutorial(currentTutorialId, currentChapterIndex + 1);
       }
     };
   }
@@ -323,28 +501,65 @@ function initAuth() {
   });
 }
 
-/* ===== Highlight Navbar Link on Scroll ===== */
+/* ===== Scroll to Tutorials & Highlight Navbar Link ===== */
 function initScrollSpy() {
   const homeView = document.getElementById("homeView");
   const tutorialsSection = document.querySelector("#homeView .section");
   const homeLink = document.querySelector('.nav-links a[data-view="home"]');
-  const tutorialsLink = document.querySelector('.nav-links a[href="#tutorialGrid"]');
+  const tutorialsLink =
+    document.getElementById("tutorialsNavLink") ||
+    document.querySelector('.nav-links a[href="#tutorialGrid"]');
+  const navbar = document.querySelector(".navbar");
 
   if (!homeView || !tutorialsSection || !homeLink || !tutorialsLink) return;
 
-  window.addEventListener("scroll", () => {
+  const getHeaderOffset = () => (navbar ? navbar.offsetHeight + 16 : 120);
+
+  const updateActiveNav = () => {
     if (!homeView.classList.contains("active")) return;
 
-    const sectionTop = tutorialsSection.offsetTop - 120;
+    const triggerPoint =
+      tutorialsSection.getBoundingClientRect().top +
+      window.scrollY -
+      getHeaderOffset() -
+      20;
 
-    if (window.scrollY >= sectionTop) {
+    if (window.scrollY >= triggerPoint && window.scrollY > 40) {
       homeLink.classList.remove("active");
       tutorialsLink.classList.add("active");
     } else {
       tutorialsLink.classList.remove("active");
       homeLink.classList.add("active");
     }
+  };
+
+  // Click handler: switch to home view if needed, then smoothly scroll down
+  tutorialsLink.addEventListener("click", (e) => {
+    e.preventDefault();
+    if (typeof navigateTo === "function") navigateTo("home");
+
+    setTimeout(() => {
+      const targetY =
+        tutorialsSection.getBoundingClientRect().top +
+        window.scrollY -
+        getHeaderOffset();
+      window.scrollTo({ top: Math.max(0, targetY), behavior: "smooth" });
+      homeLink.classList.remove("active");
+      tutorialsLink.classList.add("active");
+    }, 60);
   });
+
+  // Also ensure clicking Home scrolls to top and highlights Home
+  homeLink.addEventListener("click", () => {
+    setTimeout(() => {
+      window.scrollTo({ top: 0, behavior: "smooth" });
+      tutorialsLink.classList.remove("active");
+      homeLink.classList.add("active");
+    }, 60);
+  });
+
+  window.addEventListener("scroll", updateActiveNav, { passive: true });
+  updateActiveNav(); // Run once on initial load
 }
 
 /* ===== Auto-Scrolling Hero Carousel ===== */
@@ -534,16 +749,6 @@ document.addEventListener("DOMContentLoaded", () => {
   });
   catClose?.addEventListener("click", closeCategoriesMenu);
 
-  // Filter pills
-  document.querySelectorAll(".pill").forEach((pill) => {
-    pill.addEventListener("click", () => {
-      activeCategory = pill.dataset.category;
-      document.querySelectorAll(".pill").forEach((p) => p.classList.remove("active"));
-      pill.classList.add("active");
-      renderCards();
-    });
-  });
-
   // Search bar
   const searchInput = document.getElementById("searchInput");
   const searchBtn = document.getElementById("searchBtn");
@@ -553,3 +758,229 @@ document.addEventListener("DOMContentLoaded", () => {
     document.querySelector(".section")?.scrollIntoView({ behavior: "smooth", block: "start" });
   });
 });
+
+
+/* =========================================================
+   E-Commerce Cart, Category Shop & Checkout Logic
+   ========================================================= */
+function getFinalPrice(t) {
+  const price = Number(t.price || 0);
+  const sale =
+    t.discountPrice !== null && t.discountPrice !== undefined && t.discountPrice !== ""
+      ? Number(t.discountPrice)
+      : null;
+  if (price <= 0) return 0;
+  return sale !== null && sale >= 0 && sale < price ? sale : price;
+}
+
+function getCart() {
+  return JSON.parse(localStorage.getItem("cd_cart") || "[]");
+}
+
+function saveCart(list) {
+  localStorage.setItem("cd_cart", JSON.stringify(list));
+  updateCartUI();
+}
+
+function getPurchasedKey() {
+  const user = JSON.parse(localStorage.getItem("user") || "null");
+  return user?.email ? `purchased_${user.email}` : "purchased_guest";
+}
+
+function getPurchasedCourses() {
+  return JSON.parse(localStorage.getItem(getPurchasedKey()) || "[]");
+}
+
+function addToCart(tutorialId) {
+  const t = tutorials.find((x) => String(x.id || x._id) === String(tutorialId));
+  if (!t) return;
+
+  const id = String(t.id || t._id);
+  const cart = getCart();
+  if (!cart.includes(id)) {
+    cart.push(id);
+    saveCart(cart);
+  }
+  openCartDrawer();
+}
+
+function removeFromCart(tutorialId) {
+  const cart = getCart().filter((id) => String(id) !== String(tutorialId));
+  saveCart(cart);
+}
+
+function updateCartUI() {
+  const cart = getCart();
+  const countEl = document.getElementById("cartCount");
+  const drawerCountEl = document.getElementById("cartDrawerCount");
+  if (countEl) countEl.textContent = cart.length;
+  if (drawerCountEl) drawerCountEl.textContent = `(${cart.length})`;
+
+  const body = document.getElementById("cartItemsBody");
+  const totalEl = document.getElementById("cartTotalPrice");
+  const checkoutBtn = document.getElementById("checkoutBtn");
+  if (!body || !totalEl) return;
+
+  const items = cart
+    .map((id) => tutorials.find((t) => String(t.id || t._id) === String(id)))
+    .filter(Boolean);
+
+  if (items.length === 0) {
+    body.innerHTML = `<p style="color:var(--text-muted);text-align:center;margin-top:40px;">Your cart is empty.</p>`;
+    totalEl.textContent = "₹0.00";
+    if (checkoutBtn) checkoutBtn.disabled = true;
+    return;
+  }
+
+  let total = 0;
+  body.innerHTML = items
+    .map((t) => {
+      const id = String(t.id || t._id);
+      const finalPrice = getFinalPrice(t);
+      total += finalPrice;
+      return `
+        <div class="cart-item-row">
+          <div>
+            <strong style="font-size:14px;">${t.title}</strong>
+            <div style="font-size:12px;color:var(--text-secondary);">
+              ${(t.category || "general").toUpperCase()} · <strong>${finalPrice > 0 ? `₹${finalPrice.toFixed(2)}` : "Free"}</strong>
+            </div>
+          </div>
+          <button type="button" class="cart-item-remove" onclick="removeFromCart('${id}')">Remove</button>
+        </div>
+      `;
+    })
+    .join("");
+
+  totalEl.textContent = `₹${total.toFixed(2)}`;
+  if (checkoutBtn) checkoutBtn.disabled = false;
+}
+
+function openCartDrawer() {
+  updateCartUI();
+  document.getElementById("cartOverlay")?.classList.remove("hidden");
+  document.getElementById("cartDrawer")?.classList.add("open");
+}
+
+function closeCartDrawer() {
+  document.getElementById("cartOverlay")?.classList.add("hidden");
+  document.getElementById("cartDrawer")?.classList.remove("open");
+}
+
+/* Open Category Shop Modal when clicking a category card or sub-nav item */
+function openCategoryShop(category) {
+  const cat = (category || "").toLowerCase();
+  const matching = tutorials.filter(
+    (t) => (t.category || "general").toLowerCase() === cat && (!t.status || t.status === "Active")
+  );
+  const purchased = getPurchasedCourses();
+
+  document.getElementById("catShopTitle").textContent = `${cat.toUpperCase()} Courses`;
+  document.getElementById("catShopSub").textContent = `${matching.length} ${matching.length === 1 ? "course" : "courses"} available`;
+
+  const grid = document.getElementById("catShopGrid");
+  if (matching.length === 0) {
+    grid.innerHTML = `<p style="color:var(--text-muted);">No tutorials in this category yet.</p>`;
+  } else {
+    grid.innerHTML = matching
+      .map((t) => {
+        const id = String(t.id || t._id);
+        const finalPrice = getFinalPrice(t);
+        const isPaid = finalPrice > 0;
+        const owned = purchased.includes(id);
+
+        return `
+          <div class="shop-course-card">
+            <span class="badge">${(t.category || "GENERAL").toUpperCase()}</span>
+            <h4>${t.title || "Untitled Tutorial"}</h4>
+            <p>${t.description || ""}</p>
+            <div style="font-size:18px;font-weight:800;color:var(--indigo-800);">
+              ${isPaid ? `₹${finalPrice.toFixed(2)}` : `<span style="color:var(--accent-mint);">Free</span>`}
+            </div>
+            <div class="shop-course-actions">
+              ${
+                owned || !isPaid
+                  ? `<button type="button" class="btn-primary" style="flex:1;" onclick="closeCategoryShopModal(); openTutorial('${id}')">
+                      ${isPaid ? "Open Course →" : "Access Free →"}
+                    </button>`
+                  : `<button type="button" class="btn-soft" style="flex:1;" onclick="addToCart('${id}')">+ Add to Cart</button>
+                     <button type="button" class="btn-primary" style="flex:1;" onclick="buyNow('${id}')">Buy Now</button>`
+              }
+            </div>
+          </div>
+        `;
+      })
+      .join("");
+  }
+
+  document.getElementById("categoryShopModal")?.classList.remove("hidden");
+}
+
+function closeCategoryShopModal() {
+  document.getElementById("categoryShopModal")?.classList.add("hidden");
+}
+
+function buyNow(tutorialId) {
+  const token = localStorage.getItem("token");
+  if (!token) {
+    alert("Please log in first to buy this course.");
+    window.location.href = "login.html";
+    return;
+  }
+  const cart = getCart();
+  if (!cart.includes(String(tutorialId))) {
+    cart.push(String(tutorialId));
+    saveCart(cart);
+  }
+  closeCategoryShopModal();
+  checkoutCart();
+}
+
+function checkoutCart() {
+  const token = localStorage.getItem("token");
+  if (!token) {
+    alert("Please log in to complete your purchase.");
+    window.location.href = "login.html";
+    return;
+  }
+  const items = getCart()
+    .map((id) => tutorials.find((t) => String(t.id || t._id) === String(id)))
+    .filter(Boolean);
+  if (items.length === 0) return;
+
+  const total = items.reduce((sum, t) => sum + getFinalPrice(t), 0);
+  document.getElementById("paymentSummary").innerHTML =
+    items
+      .map(
+        (t) =>
+          `<div style="display:flex;justify-content:space-between;font-size:13px;margin-bottom:4px;">
+            <span>${t.title}</span><strong>₹${getFinalPrice(t).toFixed(2)}</strong>
+          </div>`
+      )
+      .join("") +
+    `<div style="display:flex;justify-content:space-between;border-top:1px solid var(--border-light);padding-top:8px;margin-top:8px;font-size:15px;">
+      <strong>Total Payable</strong><strong style="color:var(--indigo-800);">₹${total.toFixed(2)}</strong>
+    </div>`;
+
+  closeCartDrawer();
+  document.getElementById("paymentModal")?.classList.remove("hidden");
+}
+
+function closePaymentModal() {
+  document.getElementById("paymentModal")?.classList.add("hidden");
+}
+
+function confirmPayment() {
+  const purchased = getPurchasedCourses();
+  getCart().forEach((id) => {
+    if (!purchased.includes(String(id))) purchased.push(String(id));
+  });
+  localStorage.setItem(getPurchasedKey(), JSON.stringify(purchased));
+  saveCart([]);
+  closePaymentModal();
+  alert("Payment successful! Your courses are now unlocked.");
+  renderCards();
+}
+
+/* Sync cart badge on load */
+document.addEventListener("DOMContentLoaded", updateCartUI);
